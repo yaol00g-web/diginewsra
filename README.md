@@ -8,7 +8,7 @@
 
 ## قدم ۲ – فایل‌ها را آپلود کن
 1. در مخزن Add file و بعد Upload files را بزن.
-2. همه‌ی فایل‌ها را آپلود کن و Commit changes را بزن: `index.html`، `app.js`، `compare.html`، `ui.css`، `logo3d.js`، `phones.js`، `brands.js`، `admin.html`، `data.json`، `og.jpg` و پوشه‌های `fonts` و `images`. بدون فایل‌های کنار `index.html` سایت کار نمی‌کند.
+2. همه‌ی فایل‌ها را آپلود کن و Commit changes را بزن: `index.html`، `app.js`، `compare.html`، `ui.css`، `flower.js`، `phones.js`، `brands.js`، `admin.html`، `data.json`، `og.jpg` و پوشه‌های `fonts` و `images`. بدون فایل‌های کنار `index.html` سایت کار نمی‌کند.
 3. اسم `admin.html` را به چیزی غیرقابل‌حدس تغییر بده، مثلاً `panel-x7k29.html` (روی فایل برو، سه‌نقطه، Rename). این آدرس را فقط خودت بدان.
 
 ## قدم ۳ – سایت را روشن کن
@@ -47,5 +47,5 @@
 
 ## فایل‌های ظاهر سایت
 - `index.html` ظاهر و `app.js` منطق صفحه‌ی اخبار است.
-- `ui.css` استایل مشترک، `compare.html` مقایسه‌گر، `logo3d.js` لوگوی سه‌بعدی، `phones.js` پایگاه گوشی‌ها و `brands.js` نشان برندهاست.
+- `ui.css` استایل مشترک، `compare.html` مقایسه‌گر، `flower.js` گل سه‌بعدی مقایسه‌گر، `phones.js` پایگاه گوشی‌ها و `brands.js` نشان برندهاست.
 - فونت «استعداد» با مجوز آزاد OFL در پوشه‌ی `fonts` است.

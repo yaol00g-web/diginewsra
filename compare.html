@@ -11,9 +11,9 @@
 </head>
 <body>
 <div id="win">
-  <header id="top"><span id="tl"></span><button class="burger" id="menu" aria-label="فهرست برندها" title="فهرست برندها"><i></i></button></header>
+  <header id="top"><span id="tl"></span><button class="lnk" id="menu">همه‌ی برندها</button></header>
 
-  <section class="view" id="hero"><div class="lines"></div><div class="logo"></div>
+  <section class="view" id="hero"><div class="lines"></div><div class="flower"></div>
     <div class="arr"><button id="hp" aria-label="قبلی"></button><button id="hn" class="nx" aria-label="بعدی"></button></div>
     <div class="copy" id="hc" aria-live="polite"></div>
     <div class="cnt"><b id="hi"></b><span id="ht"></span></div>
@@ -33,8 +33,9 @@
   </div></section>
 
   <section class="view" id="result"><div class="arc"></div><div id="rscroll">
-    <div class="rhead"><div class="logo"></div><div class="devs f" id="devs"></div><div class="duel" id="duel"></div><p class="verdict f" id="verdict" style="--d:3"></p>
+    <div class="rhead"><div class="flower"></div><div class="spread f" aria-hidden="true" id="sp"></div><div class="duel" id="duel"></div><p class="verdict f" id="verdict" style="--d:3"></p>
       <div class="acts f" style="--d:4"><button class="cta" id="again"><b>مقایسه‌ی دیگر</b><i></i></button><button class="lnk" id="swap">جابه‌جایی دو گوشی</button></div></div>
+    <div class="devs f" id="devs" style="--d:5"></div>
     <div class="rt"><button class="sw" id="diff" aria-pressed="false"><i></i>فقط تفاوت‌ها</button><button class="lnk" id="share">کپی لینک این مقایسه</button></div>
     <div id="tbl"></div><p class="note" id="note"></p>
   </div></section>
@@ -45,13 +46,14 @@
 </div>
 <script src="brands.js"></script>
 <script src="phones.js"></script>
-<script src="logo3d.js"></script>
+<script src="flower.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), lat = s => String(s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g, '').replace(/٫/g, '.');
 const two = n => fa(String(n).padStart(2, '0')), TRI = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M8 0v10L0 5z"/></svg>', TRIR = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0v10l8-5z"/></svg>';
 const embedded = window.parent !== window;
+$('#sp').innerHTML = [...'HEAD TO HEAD'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
 document.querySelectorAll('.cta>i').forEach(i => i.innerHTML = TRI);
 ['#hp', '#bp'].forEach(s => $(s).innerHTML = TRIR); ['#hn', '#bn'].forEach(s => $(s).innerHTML = TRI);
 
@@ -79,16 +81,17 @@ function buildBrands() {
   $('#cols').innerHTML = BR.map((b, i) => {
     const l = DB.filter(p => p.brand === b), top = l.slice().sort(byNew).slice(0, 3), ic = (window.DGN_ICONS || {})[b.toLowerCase()];
     const wide = /samsung|sony|vivo|honor|oppo|nokia|asus/i.test(b) ? ' w' : '';
-    return `<button class="col" data-b="${esc(b)}"><span class="bg"></span><span class="logo"></span><span class="n f" style="--d:${i % 5}">${two(i + 1)}</span><span class="dash"></span>
+    return `<button class="col" data-b="${esc(b)}"><span class="bg"></span><span class="flower"></span><span class="n f" style="--d:${i % 5}">${two(i + 1)}</span><span class="dash"></span>
     <span class="in" style="display:block"><span class="ring f" style="--d:${i % 5}"><svg class="o" viewBox="0 0 92 92"><circle class="t" cx="46" cy="46" r="45"/><circle class="p" cx="46" cy="46" r="45"/></svg>${ic ? `<svg class="ic${wide}" viewBox="0 0 24 24"><path d="${ic}"/></svg>` : `<em>${esc(b.slice(0, 2))}</em>`}</span>
     <h3><span class="m" style="--d:${i % 5}"><span>${esc(b)}</span></span></h3><span class="m" style="--d:${i % 5 + 1}"><span class="sub">${fa(l.length)} مدل</span></span>
     <span class="more" style="display:block"><ul>${top.map(p => `<li>${esc(p.model)}</li>`).join('')}</ul><span class="cta"><b>دیدن مدل‌ها</b><i>${TRI}</i></span></span></span>${TRI.replace('<svg', '<svg class="tri"')}</button>`;
   }).join('');
 }
 
-/* ---------- لوگوی سه‌بعدی ---------- */
-let F = null; try { F = DGNLogo(); } catch (e) {}
-const put = (sel, pose, jump) => { const el = typeof sel === 'string' ? $(sel) : sel; if (F) F.mount(el, pose, jump); else if (el) el.classList.add('noGL'); };
+/* ---------- گل ---------- */
+let F = null; try { F = DGNFlower(); } catch (e) {}
+const PALS = ['ember', 'violet', 'rose', 'ocean', 'lime'];
+const put = (sel, pose, pal, jump) => { const el = typeof sel === 'string' ? $(sel) : sel; if (F) F.mount(el, pose, pal, jump); else if (el) el.classList.add('noGL'); };
 const mob = () => matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)').matches;
 
 /* ---------- رفتن بین صحنه‌ها با پرده‌ی سرخ ---------- */
@@ -101,7 +104,7 @@ function show(v) {
   if (v === 'hero') slide(hs, true);
   if (v === 'brands') { const c = $('.col.act') || $('.col'); if (c) activate(c, true); }
   if (v === 'models') { if (F) F.stop(); $('#mscroll').scrollTop = 0; }
-  if (v === 'result') { $('#rscroll').scrollTop = 0; put('#result .logo', { s: 1.35, x: 0, y: 0, form: 1 }, true); }
+  if (v === 'result') { $('#rscroll').scrollTop = 0; put('#result .flower', { rx: .55, ry: .2, rz: 2.9, s: 1.12, x: 0, y: .12, open: 1, loose: 1 }, 'violet', true); if (F) F.bloom(.45); }
 }
 function go(v, prep, back) {
   if (busy) return; if (!back && view) hist.push(view);
@@ -111,7 +114,7 @@ function go(v, prep, back) {
   setTimeout(run, 620); setTimeout(() => { c.classList.remove('go'); busy = false; }, 1300);
 }
 $('#tl').onclick = e => { if (view === 'hero') { if (embedded) { e.preventDefault(); parent.postMessage('dgn-close', '*'); } return; } go(hist.pop() || 'hero', null, true); };
-$('#menu').onclick = () => { if (view !== 'brands') go('brands'); };
+$('#menu').hidden = false; $('#menu').onclick = () => { if (view !== 'brands') go('brands'); };
 
 /* ---------- صحنه‌ی اول ---------- */
 let SL = [], hs = 0;
@@ -127,7 +130,7 @@ function slide(i, jump) {
   $('#hc').innerHTML = `<div class="eye"><span class="m"><span>${s.e}</span></span></div><h1><span class="m" style="--d:1"><span>${a}</span></span><span class="m" style="--d:2"><span>${b}</span></span></h1><div class="f" style="--d:4"><button class="cta" id="hgo"><b>${s.b}</b><i>${TRI}</i></button></div>`;
   $('#hi').textContent = two(hs + 1); $('#ht').textContent = '/ ' + two(SL.length);
   if (view === 'hero') { $('#hero').classList.remove('on'); void $('#hero').offsetWidth; $('#hero').classList.add('on'); }
-  put('#hero .logo', { s: hs % 2 ? (mob() ? 1 : .7) : (mob() ? .78 : .72), x: hs % 2 && !mob() ? -.12 : 0, y: hs % 2 && !mob() ? -.5 : 0, form: hs % 2 }, jump); if (F && !jump) F.spin(3.2);
+  put('#hero .flower', { rx: -.42 + hs * .12, ry: .15 + hs * .5, rz: hs * 1.1, s: mob() ? .98 : 1.14, x: 0, y: 0, open: 1, loose: 1 }, PALS[(hs + 1) % 5], jump); if (F) F.bloom(jump ? .1 : .35);
   $('#hgo').onclick = () => s.duel ? go('result', () => { pick = s.duel.slice(); render(); }) : go('brands');
 }
 $('#hn').onclick = () => slide(hs + 1); $('#hp').onclick = () => slide(hs - 1);
@@ -136,7 +139,7 @@ $('#hn').onclick = () => slide(hs + 1); $('#hp').onclick = () => slide(hs - 1);
 const cols = $('#cols'); let act = null;
 function activate(c, jump) {
   if (act === c && !jump) return; act && act.classList.remove('act'); act = c; c.classList.add('act');
-  put(c.querySelector('.logo'), { s: .74, x: 0, y: 0, form: 0 }, true); if (F && !jump) F.spin(2.4);
+  put(c.querySelector('.flower'), { rx: -.3, ry: -.5, rz: c.dataset.b.length * .7, s: .825, x: -.086, y: .072, open: 1, loose: .8 }, PALS[[...cols.children].indexOf(c) % 5], true); if (F) F.bloom(.5);
 }
 cols.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest('.col'); if (c) activate(c); });
 cols.addEventListener('focusin', e => { const c = e.target.closest('.col'); if (c) activate(c); });
