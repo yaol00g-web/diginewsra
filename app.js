@@ -127,7 +127,7 @@ function slide(i, first) {
   if (!SL.length) return; at = (i + SL.length) % SL.length; const n = SL[at];
   $('#hero').style.setProperty('--c', colOf(n.cat));
   $('#hc').innerHTML = `<div class="eye"><span class="m"><span><b>${esc(catOf(n.cat).label)}</b> · ${day(n.ts)}</span></span></div><h1><span class="m" style="--d:1"><span>${esc(n.title)}</span></span></h1><p class="f" style="--d:3">${esc(n.summary)}</p><div class="f" style="--d:4"><a class="cta" href="#n-${esc(encodeURIComponent(n.id))}" target="_blank" rel="noopener"><b>خواندن خبر</b><i>${TRI}</i></a></div>`;
-  $('#hi').textContent = two(at + 1); $('#ht').textContent = '/ ' + two(SL.length);
+  hue(); $('#hi').textContent = two(at + 1); $('#ht').textContent = '/ ' + two(SL.length);
   /* هر عکس با یک نوع برش تازه وارد می‌شود */
   const s = $('#shot'), old = [...s.children]; s.insertAdjacentHTML('beforeend', pic(n, 1200, true).replace('class="pic"', `class="pic w${at % 4}"`)); setTimeout(() => old.forEach(o => o.remove()), 1250);
   const h = $('#hero'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
@@ -140,8 +140,24 @@ document.addEventListener('visibilitychange', auto);
 $('#hn').onclick = () => slide(at + 1); $('#hp').onclick = () => slide(at - 1); $('#th').onclick = e => { const b = e.target.closest('button'); if (b) slide(+b.dataset.t); };
 let sx = 0, sy = 0; $('#hero').addEventListener('touchstart', e => { sx = e.target.closest('#cd') ? null : e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
 $('#hero').addEventListener('touchend', e => { if (sx == null) return; const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) slide(at + (x > 0 ? 1 : -1)); }, { passive: true });
-/* رنگ پس‌زمینه با هر بخش عوض می‌شود */
-const tones = new IntersectionObserver(es => es.forEach(e => { if (e.target.id === 'hero' && e.isIntersecting !== onHero) { onHero = e.isIntersecting; auto(); } if (e.target.id === 'end') $('#fab').classList.toggle('off', e.isIntersecting && page === 'home'); if (e.isIntersecting) $('#home').dataset.tone = e.target.dataset.t; }), { root: $('#hs'), rootMargin: '-45% 0px -45% 0px' }); $$('#home [data-t]').forEach(s => s.tagName === 'SECTION' && tones.observe(s));
+/* رنگ پس‌زمینه: سهم هر رنگ از جای اسکرول (و در صحنه‌ی اول از شماره‌ی خبر) می‌آید و آرام به مقصد می‌رسد.
+   فقط opacity پنج لایه عوض می‌شود؛ وقتی رنگ به مقصد رسید حلقه می‌ایستد. */
+const HUE = [...$('#hue').children]; let mix = [1, 0, 0, 0, 0], hueRaf = 0, hueT = 0;
+function hueGoal() {
+  const s = $('#hs'), H = s.clientHeight || 1, y = s.scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[at % 5] = 1;
+  $$('#hs>section').forEach((e, i) => { if (!i || !e.offsetHeight) return; const q = Math.min(1, Math.max(0, (y - e.offsetTop) / (H * .9) + .5)), f = q * q * (3 - 2 * q); g = g.map((v, k) => v * (1 - f) + (k === e.dataset.t - 1 ? f : 0)); });
+  return g;
+}
+function hueStep(t) {
+  hueRaf = 0; if (page !== 'home') return;
+  const g = hueGoal(), k = calm ? 1 : 1 - Math.exp(-Math.max(0, Math.min(60, t - hueT)) / 420); hueT = t;
+  mix = mix.map((v, i) => v + (g[i] - v) * k); const busy = mix.some((v, i) => Math.abs(g[i] - v) > .004); if (!busy) mix = g;
+  let sum = 0; mix.forEach((v, i) => { sum += v; HUE[i].style.opacity = sum > .0001 ? v / sum : 0; });
+  if (busy) hueRaf = requestAnimationFrame(hueStep);
+}
+const hue = () => { if (!hueRaf) { hueT = performance.now(); hueRaf = requestAnimationFrame(hueStep); } };
+$('#hs').addEventListener('scroll', hue, { passive: true }); addEventListener('resize', hue);
+const tones = new IntersectionObserver(es => es.forEach(e => { if (e.target.id === 'hero' && e.isIntersecting !== onHero) { onHero = e.isIntersecting; auto(); } if (e.target.id === 'end') $('#fab').classList.toggle('off', e.isIntersecting && page === 'home'); }), { root: $('#hs'), rootMargin: '-45% 0px -45% 0px' }); $$('#home [data-t]').forEach(s => s.tagName === 'SECTION' && tones.observe(s));
 
 /* چرخ‌وفلک سه‌بعدی؛ در حال کشیدن دقیقاً دنبال انگشت می‌آید */
 const FL = $('#flow'); let drag = null, moved = 0;
@@ -236,13 +252,13 @@ document.addEventListener('pointerdown', e => { if (!SB.contains(e.target)) sbar
 
 /* ================= مسیرها: ‎#n-شناسه  ‎#c-دسته  ‎#search  ‎#comments  ‎#compare ================= */
 const css = b => !b ? '' : b.type === 'preset' ? PRESETS[b.value] || '' : b.type === 'color' ? b.value : b.type === 'image' && b.value ? `#3a1f6e url("${String(b.value).replace(/["\\\n]/g, '')}") center/cover` : '';
-const go = h => { if (location.hash.slice(1) === h) return; location.hash = h; };
+const go = h => { if (h !== 'home' && parse()[1] === h) return; location.hash = encodeURIComponent(h); };
 let key = null, depth = 0, swapT = 0, curT = 0, cmpOn = false;
 const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false); return n ? ['news', h, n] : h.startsWith('c-') && CATS.some(c => c.key === h.slice(2)) ? ['cat', h, h.slice(2)] : /^(search|comments|compare)$/.test(h) ? [h, h] : ['home', 'home', h.startsWith('n-') ? 'lost' : '']; };
 function render([p, h, x]) {
   if (p === 'compare') return compare(true); compare(false);
   if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
-  const same = p === 'home' && page === 'home' && key; page = p; key = h; off && off(); off = null; opened = ''; P.onclick = null;
+  const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') hue(); off && off(); off = null; opened = ''; P.onclick = null;
   $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
   document.title = p === 'news' ? `${x.title} | ${SITE.siteName}` : p === 'cat' ? `${catOf(x).label} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
   $('#tl').innerHTML = p === 'home' ? `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>` : `<button class="lnk" data-back>${TRIR}${depth || p !== 'news' ? 'بازگشت' : 'صفحه‌ی اصلی'}</button>`;
@@ -260,12 +276,17 @@ function route(first) {
 }
 function compare(on) {
   if (on === cmpOn) return; cmpOn = on; let f = $('#cmp');
-  if (on) { clearTimeout(timer); f = document.createElement('iframe'); f.id = 'cmp'; f.title = 'مقایسه‌گر گوشی'; f.src = 'compare.html'; f.className = 'on'; f.allow = 'clipboard-write'; document.body.append(f); $('#win').inert = true; if (!key) { page = 'home'; key = 'home'; $('#home').classList.add('on'); $('#tl').innerHTML = `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>`; } }
+  if (on) { clearTimeout(timer); f = document.createElement('iframe'); f.id = 'cmp'; f.title = 'مقایسه‌گر گوشی'; f.src = 'compare.html'; f.className = 'on'; f.allow = 'clipboard-write'; document.body.append(f); $('#win').inert = true; if (!key) { document.body.classList.add('home'); page = 'home'; key = 'home'; $('#home').classList.add('on'); $('#tl').innerHTML = `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>`; } }
   else if (f) { f.remove(); $('#win').inert = false; key = null; }
 }
 const back = () => { if (depth > 0) { depth -= 2; history.back(); } else location.hash = 'home'; };
 addEventListener('hashchange', () => { depth++; sbar(false); if (location.hash !== '#search') { Q.value = ''; $('#qx').hidden = true; } route(); });
 addEventListener('message', e => { if (e.data === 'dgn-close' && $('#cmp') && e.source === $('#cmp').contentWindow) back(); });
+/* خبر در تب تازه باز می‌شود؛ جایی که مرورگر اجازه‌ی تب تازه نمی‌دهد (پیش‌نمایش، فایل روی گوشی)
+   همان‌جا باز می‌شود تا هیچ‌وقت خطا ندهد */
+const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+const tabs = !framed && (/^https?:$/.test(location.protocol) || (location.protocol === 'file:' && fine));
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || (tabs && a.target)) return; e.preventDefault(); go(decodeURIComponent(a.getAttribute('href').slice(1))); });
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'home' && page === 'home') { return $('#hs').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } return go(g.dataset.go); }
   const n = e.target.closest('[data-n]'); if (n) return go('n-' + n.dataset.n);
