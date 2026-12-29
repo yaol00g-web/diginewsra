@@ -4,8 +4,9 @@ const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.queryS
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), two = n => fa(String(n).padStart(2, '0'));
 const norm = s => String(s || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200f]/g, ' ').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const TRI = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M8 0v10L0 5z"/></svg>', TRIR = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0v10l8-5z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const mob = () => innerWidth <= 860;
+const mob = () => matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const DF = (() => { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return null; } })();
 const day = t => { const d = new Date(typeof t === 'number' ? t : t + 'T12:00:00'); return isNaN(d) ? '' : DF ? DF.format(d) : fa(d.toLocaleDateString()); };
@@ -74,128 +75,127 @@ const C = (() => {
   };
 })();
 
-/* ================= عکس و کاشی ================= */
+/* ================= عکس‌ها ================= */
 const direct = n => { const i = String(n.img || ''); return /^(https?:\/\/|images\/)/i.test(i) ? i : /^\d+$/.test(i) ? `https://images.pexels.com/photos/${i}/pexels-photo-${i}.jpeg` : ''; };
 /* عکس‌های خود سایت مستقیم؛ عکس‌های بیرونی اول از پراکسی، بعد از آدرس اصلی */
 const local = u => /^images\//.test(u) || u.includes('.github.io/');
 const img = (n, w, eager) => { const d = direct(n); return d ? `<img alt="" ${eager ? '' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" data-d="${esc(d)}" src="${esc(local(d) ? d : `https://wsrv.nl/?url=${encodeURIComponent(d)}&w=${w}&output=webp&q=80`)}">` : ''; };
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.parentNode.classList.add('ok'); }, true);
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; if (i.dataset.d && !i.dataset.r) { i.dataset.r = 1; i.src = i.dataset.d; } else i.remove(); }, true);
-const GR = [
-  'conic-gradient(from 100deg at 53% 50%,#d2508e,#8a3fd0 22%,#5b2bff 34%,#8238c8 52%,#a83cba 64%,#b61fd0 74%,#ff5757 92%,#d2508e)',
-  'conic-gradient(from 160deg at 50% 50%,#e2566f,#5b2bff 28%,#8d3cd0 48%,#b144b4 68%,#ff5562 90%,#e2566f)',
-  'linear-gradient(200deg,#5b3fd0,#3d1a9a 60%,#2d1080)',
-  'conic-gradient(from 40deg at 40% 60%,#ff7a5c,#ff5757 20%,#c13cb0 45%,#5b2bff 70%,#ff7a5c)',
-  'conic-gradient(from 250deg at 55% 45%,#5b2bff,#3a7bff 24%,#a86bff 46%,#ff6f91 72%,#5b2bff)',
-  'conic-gradient(from 300deg at 45% 55%,#b61fd0,#ff5757 26%,#ffa07a 42%,#7a3cff 74%,#b61fd0)'
-];
-const DOTS = ['linear-gradient(160deg,#5a2bc4,#3b1490)', 'linear-gradient(160deg,#ff8a8f,#ff5f6b)', 'linear-gradient(160deg,#2a222e,#000)', 'linear-gradient(160deg,#7b82ea,#5b2bff)', 'linear-gradient(160deg,#d45bd0,#a02cc0)'];
-const ICON = { apple: 'apple', xiaomi: 'xiaomi', motorola: 'motorola', vivo: 'vivo', tesla: 'tesla', samsung: 'samsung', huawei: 'huawei', honor: 'honor', google: 'google', sony: 'sony' };
-function art(key, i) {       // سه نقش ویدیو: مدار، حلقه با نشان، تپه و خورشید
-  if (key === '*' || key === 'ai') return '<div class="lay art a1" style="--z:14px"><i class="orb o0"></i><svg class="art" viewBox="0 0 100 100"><path d="M64.5 64.5L85.5 85.5" stroke="#fff" stroke-width=".5"/></svg><i class="orb n1"></i><i class="orb n2"></i></div><div class="lay art a1" style="--z:52px"><i class="orb o3"></i><i class="orb o2"></i><i class="orb o1"></i></div>';
-  if (key === 'digital' || key === 'hill') return '<div class="lay art a3" style="--z:0px;border-radius:inherit"><div class="hill"></div></div><div class="lay art a3" style="--z:46px"><i class="orb sun"></i></div>';
-  const ic = (window.DGN_ICONS || {})[ICON[key]];
-  return `<div class="lay art a2" style="--z:16px"><i class="orb w"></i></div><div class="lay art a2" style="--z:44px"><span class="orb k">${ic ? `<svg viewBox="0 0 24 24"><path d="${ic}"/></svg>` : esc(catOf(key).label.slice(0, 2))}</span></div>`;
-}
+const ICON = { apple: 'apple', xiaomi: 'xiaomi', motorola: 'motorola', vivo: 'vivo', tesla: 'tesla', samsung: 'samsung', huawei: 'huawei', honor: 'honor', google: 'google', sony: 'sony', oneplus: 'oneplus', oppo: 'oppo' };
+/* نشان دسته‌هایی که برند نیستند: تراشه و سیاره */
+const EXTRA = {
+  ai: 'M9 2v3H7a2 2 0 0 0-2 2v2H2v2h3v2H2v2h3v2a2 2 0 0 0 2 2h2v3h2v-3h2v3h2v-3h2a2 2 0 0 0 2-2v-2h3v-2h-3v-2h3V9h-3V7a2 2 0 0 0-2-2h-2V2h-2v3h-2V2zM7 7h10v10H7zm3 3v4h4v-4z',
+  digital: 'M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7l1 3h2v2H7v-2h2l1-3H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z'
+};
+const iconOf = k => EXTRA[k] || (window.DGN_ICONS || {})[ICON[k]] || '';
+const badge = (k, cls = '') => iconOf(k) ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${iconOf(k)}"/></svg>` : '';
+const pic = (n, w, eager) => `<span class="pic"><span class="fb">${badge(n.cat) || esc(catOf(n.cat).label.slice(0, 2))}</span>${img(n, w, eager)}</span>`;
 const cleanSpec = s => String(s).replace(/^[^\p{L}\p{N}]+/u, '').trim();
-const glass = l => l.length ? `<div class="glass">${l.slice(0, 3).map((t, i) => `<span${i === 1 || l.length === 1 ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</div>` : '';
-const tile = (n, g, key, extra = '', cls = '') => `<div class="tile ${cls}" style="--g:${GR[g % GR.length]}"><div class="ph">${n ? img(n, 900, true) : ''}</div>${art(key, g)}${extra}</div>`;
+const card = (n, xl) => `<a class="card${xl ? ' xl' : ''}" href="#n-${esc(encodeURIComponent(n.id))}">${pic(n, xl ? 1100 : 640)}<span class="tx"><span class="mt"><b>${esc(catOf(n.cat).label)}</b><span>${day(n.ts)}</span></span><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p>${xl ? `<span class="cta"><b>خواندن خبر</b><i>${TRI}</i></span>` : ''}</span></a>`;
+
+/* ================= لوگوی سه‌بعدی: یک بوم مشترک که فقط وقتی دیده می‌شود کار می‌کند ================= */
+let G = null; try { G = DGNLogo(); } catch (e) {}
+const logoAt = (el, p, jump) => { if (G) G.mount(el, p, jump); else el.classList.add('noGL'); };
+let inEnd = false;
+const heroPose = () => ({ s: at % 2 ? (mob() ? 1 : .62) : (mob() ? .8 : .68), x: at % 2 && !mob() ? -.12 : 0, y: at % 2 ? (mob() ? -.3 : -.5) : (mob() ? 0 : -.06), form: at % 2 });
+function placeLogo(jump) { if (page !== 'home') return G && G.stop(); if (inEnd) logoAt($('#end .logo'), { s: 1.45, x: 0, y: 0, form: 1 }, true); else logoAt($('#hero .logo'), heroPose(), jump); }
 
 /* ================= صفحه‌ی اصلی ================= */
-let SECS = [], open = -1; const st = {};    // st: وضعیت هر بخش (اسلاید، پوشه، تعداد)
+let SL = [], at = 0, lim = 9, timer = 0, page = 'home', onHero = true;
 function build() {
-  const L = live(), S = slider();
-  SECS = [{ key: '*', label: SITE.latestTitle, list: S.length ? S : L.slice().sort(newest).slice(0, 8) }].concat(CATS.map(c => ({ ...c, list: L.filter(n => places(n).includes('grid') && cats(n).includes(c.key)).sort(newest) }))).filter(s => s.list.length);
-  $('#secs').innerHTML = SECS.map((s, i) => `<section class="sec" data-i="${i}"><button class="hd" aria-expanded="false" aria-controls="b${i}"><span class="no">${two(i + 1)}</span><span><h2>${esc(s.label)}</h2><p>${esc(s.list[0].title)}</p></span><span class="pm"></span></button><div class="fold" id="b${i}"><div><div class="body"></div></div></div></section>`).join('') || '<div id="load"><h2>هنوز خبری منتشر نشده</h2></div>';
-  $('#nav').innerHTML = SECS.slice(1).map((s, i) => `<button data-s="${i + 1}">${esc(s.label)}</button>`).join('');
-  $('#foot').innerHTML = `<span>${esc(SITE.siteName)} · ${esc(SITE.footer)}</span><span>${fa(L.length)} خبر</span>`;
-  $('#logo').textContent = SITE.siteName; $('#h1').textContent = SITE.sectionTitle; $$('#cur b').forEach(b => b.textContent = SITE.siteName);
-  open = -1;
+  const L = live().sort(newest); SL = slider(); if (!SL.length) SL = L.slice(0, 8); at = 0;
+  $('#lt').textContent = SITE.latestTitle; $('#sp').innerHTML = [...'DIGITAL WORLD NEWS'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  $$('#cur b').forEach(b => b.textContent = SITE.siteName);
+  $('#foot').innerHTML = `<span>${esc(SITE.siteName)}</span><span>${esc(SITE.footer)}</span><span>${fa(L.length)} خبر</span>`;
+  const CL = CATS.map(c => ({ ...c, list: L.filter(n => cats(n).includes(c.key)) })).filter(c => c.list.length);
+  $('#cols').innerHTML = CL.map((c, i) => { const p = c.list.find(n => direct(n)) || c.list[0];
+    return `<button class="col" data-c="${esc(c.key)}"><span class="bg"></span>${pic(p, 480)}<span class="n f" style="--d:${i % 5}">${two(i + 1)}</span><span class="dash"></span><span class="in" style="display:block"><span class="ring f" style="--d:${i % 5}"><svg class="o" viewBox="0 0 92 92"><circle class="t" cx="46" cy="46" r="45"/><circle class="p" cx="46" cy="46" r="45"/></svg>${badge(c.key, 'ic' + (/samsung|vivo|sony|oppo|honor/.test(c.key) ? ' w' : '')) || `<em>${esc(c.label.slice(0, 2))}</em>`}</span>
+    <h3><span class="m" style="--d:${i % 5}"><span>${esc(c.label)}</span></span></h3><span class="m" style="--d:${i % 5 + 1}"><span class="sub">${fa(c.list.length)} خبر</span></span>
+    <span class="more" style="display:block"><ul>${c.list.slice(0, 3).map(n => `<li>${esc(n.title)}</li>`).join('')}</ul><span class="cta"><b>دیدن خبرها</b><i>${TRI}</i></span></span></span>${TRI.replace('<svg', '<svg class="tri"')}</button>`; }).join('');
+  act = null; if (cols.firstElementChild) activate(cols.firstElementChild); ends();
+  $('#panel').innerHTML = [['home', 'خانه'], ...CL.map(c => ['c-' + c.key, c.label, c.list.length]), ['search', 'جست‌وجو'], ['comments', 'نظرات'], ['compare', 'مقایسه گوشی']].map(x => `<button data-go="${esc(x[0])}">${esc(x[1])}${x[2] ? `<small>${fa(x[2])}</small>` : ''}</button>`).join('');
+  latest(); slide(0, true);
 }
-const row = (n, i) => `<button class="st" data-n="${esc(n.id)}"><span class="dot" style="--g:${DOTS[i % DOTS.length]}">${img(n, 260)}</span><span><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p></span><span class="dt">${day(n.ts)}</span></button>`;
-function fill(i) {
-  const s = SECS[i], b = $(`[data-i="${i}"] .body`), z = st[s.key] = st[s.key] || { at: 0, dir: '', lim: 6 };
-  if (!i) {                      // ۰۱: اسلایدر تازه‌ترین‌ها
-    const n = s.list[z.at %= s.list.length], rest = live().filter(x => x !== n).sort(newest).slice(0, 5);
-    b.innerHTML = `<div class="side go"><button data-a="prev">قبلی</button><button data-a="auto" aria-pressed="${!!z.auto}">${z.auto ? 'توقف پخش' : 'پخش خودکار'}</button><button data-a="next">بعدی</button></div>
-    <div class="mid go" style="--d:1"><button data-n="${esc(n.id)}" style="display:block;width:100%" aria-label="${esc(n.title)}">${tile(n, z.at, '*', glass((n.specs || []).map(cleanSpec)))}</button></div>
-    <div class="end go" style="--d:2"><div class="big">${two(z.at + 1)}<small>از ${fa(s.list.length)}</small></div><button class="ttl" data-n="${esc(n.id)}">${esc(n.title)}</button><p class="sm">${esc(n.summary)}</p><button class="mv" data-n="${esc(n.id)}">خواندن خبر</button></div>
-    <div class="list">${rest.map((x, k) => `<div class="go" style="--d:${k + 3}">${row(x, k)}</div>`).join('')}</div>`;
-  } else {
-    const F = {}; s.list.forEach(n => { const f = n.folder || s.label; F[f] = (F[f] || 0) + 1; });
-    const fs = Object.entries(F).sort((a, c) => c[1] - a[1]).slice(0, 6), l = z.dir ? s.list.filter(n => (n.folder || s.label) === z.dir) : s.list, [n, m] = l, rest = l.slice(m && m.summary ? 2 : 1);
-    const alt = i % 2 === 0;    // چیدمان یکی‌درمیان، مثل دو بخش ویدیو
-    const T = `<button data-n="${esc(n.id)}" style="display:block;width:100%" aria-label="${esc(n.title)}">${tile(null, i, s.key, glass(fs.map(f => f[0])))}</button>`;
-    const X = `${alt ? `<button class="play" data-n="${esc(n.id)}" aria-label="خواندن خبر"><i></i></button>` : ''}<div class="big">${fa(l.length)}<small>خبر</small></div><button class="ttl" data-n="${esc(n.id)}">${esc(n.title)}</button><p class="sm">${esc(n.summary)}</p><button class="mv" data-n="${esc(n.id)}">خواندن خبر</button>`;
-    b.innerHTML = `<div class="side go">${fs.length > 1 ? `<button data-f="" aria-pressed="${!z.dir}">همه</button>` + fs.map(f => `<button data-f="${esc(f[0])}" aria-pressed="${z.dir === f[0]}">${esc(f[0])}</button>`).join('') : `<span class="dt">${day(n.ts)}</span>`}</div>
-    <div class="mid go" style="--d:1">${alt && !mob() ? X : T}</div><div class="end go" style="--d:2">${alt && !mob() ? T : X}</div>
-    ${m && m.summary ? `<div class="row2 go" style="--d:3"><div><button class="lead" data-n="${esc(m.id)}">${esc(m.title)}</button><p class="two">${esc(m.summary)}</p><button class="mv" data-n="${esc(m.id)}">خواندن خبر</button></div><button data-n="${esc(m.id)}" aria-label="${esc(m.title)}">${tile(m, 2, 'hill')}</button></div>` : ''}
-    ${rest.length ? `<div class="list">${rest.slice(0, z.lim).map((x, k) => `<div class="go" style="--d:${Math.min(k, 5) + 4}">${row(x, k)}</div>`).join('')}${rest.length > z.lim ? `<button class="mv" data-a="more">${fa(rest.length - z.lim)} خبر دیگر</button>` : ''}</div>` : ''}`;
-  }
+function latest() { const l = live().sort(newest); $('#latest').innerHTML = l.slice(0, lim + 1).map((n, i) => card(n, !i)).join('') || '<p class="none">هنوز خبری منتشر نشده.</p>'; $('#lm').innerHTML = l.length > lim + 1 ? `<button class="cta" id="lb"><b>${fa(l.length - lim - 1)} خبر دیگر</b></button>` : ''; const b = $('#lb'); if (b) b.onclick = () => { lim += 9; latest(); }; }
+function slide(i, first) {
+  if (!SL.length) return; at = (i + SL.length) % SL.length; const n = SL[at];
+  $('#hc').innerHTML = `<div class="eye"><span class="m"><span>${esc(catOf(n.cat).label)} · ${day(n.ts)}</span></span></div><h1><span class="m" style="--d:1"><span>${esc(n.title)}</span></span></h1><p class="f" style="--d:3">${esc(n.summary)}</p><div class="f" style="--d:4"><a class="cta" href="#n-${esc(encodeURIComponent(n.id))}"><b>خواندن خبر</b><i>${TRI}</i></a></div>`;
+  $('#hi').textContent = two(at + 1); $('#ht').textContent = '/ ' + two(SL.length);
+  /* عکس تازه با پرده‌ی نرم روی عکس قبلی می‌آید */
+  const s = $('#shot'), old = [...s.children]; old.forEach(o => o.classList.add('old')); s.insertAdjacentHTML('beforeend', pic(n, 1200, true)); setTimeout(() => old.forEach(o => o.remove()), 1150);
+  const h = $('#hero'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
+  if (!inEnd && page === 'home') { logoAt($('#hero .logo'), heroPose(), first); if (G && !first) G.spin(3.4); }
+  const nx = SL[(at + 1) % SL.length], u = direct(nx); if (u && !first) { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = local(u) ? u : `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=1200&output=webp&q=80`; }
+  auto();
 }
-function toggle(i, on = open !== i) {
-  const home = $('#home'), secs = $$('.sec'), e = secs[i]; if (!e) return; stopAuto();
-  const from = e.getBoundingClientRect().top - home.getBoundingClientRect().top;
-  secs.forEach((x, k) => { const o = on && k === i; if (o) fill(k); x.classList.toggle('open', o); x.classList.remove('stuck'); x.firstChild.setAttribute('aria-expanded', o); });
-  open = on ? i : -1; mark();
-  // سربرگ در طول انیمیشن نرم به بالای پنجره می‌آید، حتی وقتی بخش بالایی هم‌زمان بسته می‌شود
-  const t0 = performance.now(), D = calm ? 1 : 880, goal = on ? 0 : Math.max(0, Math.min(from, home.clientHeight * .5)); let stop = false;
-  const cancel = () => stop = true; home.addEventListener('wheel', cancel, { once: true, passive: true }); home.addEventListener('touchmove', cancel, { once: true, passive: true });
-  (function step(t) {
-    const p = Math.min(1, Math.max(0, (t - t0) / D)), q = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    if (stop) return; home.scrollTop += e.getBoundingClientRect().top - home.getBoundingClientRect().top - (from + (goal - from) * q);
-    if (p < 1) requestAnimationFrame(step);
-  })(t0);
-}
-let timer = 0; const stopAuto = () => { clearInterval(timer); timer = 0; if (st['*']) st['*'].auto = false; };
-function shift(d) { const z = st['*'], n = SECS[0].list.length; z.at = (z.at + d + n) % n; const y = $('#home').scrollTop; fill(0); $('#home').scrollTop = y; }
-$('#secs').addEventListener('click', e => {
-  const h = e.target.closest('.hd'); if (h) return toggle(+h.parentNode.dataset.i);
-  const a = e.target.closest('[data-a],[data-f]'); if (!a) return;
-  const i = open, z = st[SECS[i].key];
-  if (a.dataset.f != null) { z.dir = a.dataset.f; z.lim = 6; fill(i); }
-  else if (a.dataset.a === 'more') { z.lim += 12; const y = $('#home').scrollTop; fill(i); $('#home').scrollTop = y; }
-  else if (a.dataset.a === 'auto') { if (z.auto) stopAuto(); else { z.auto = true; timer = setInterval(() => document.hidden || !$('#view').hidden || shift(1), 4500); } fill(0); }
-  else { const d = a.dataset.a === 'next' ? 1 : -1; shift(d); $(`[data-a="${a.dataset.a}"]`).focus({ preventScroll: true }); }
-});
-let sx = 0, sy = 0; $('#secs').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-$('#secs').addEventListener('touchend', e => { if (open || !e.target.closest('.tile')) return; const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) shift(x > 0 ? 1 : -1); }, { passive: true });
-$('#home').addEventListener('scroll', () => { const e = $('.sec.open'); if (e) e.classList.toggle('stuck', e.getBoundingClientRect().top - $('#home').getBoundingClientRect().top < -70); }, { passive: true });
+function auto() { clearTimeout(timer); const p = $('.prog'); p.classList.remove('run'); if (calm || page !== 'home' || !onHero || document.hidden || $('#panel').classList.contains('on')) return; void p.offsetWidth; p.classList.add('run'); timer = setTimeout(() => slide(at + 1), 7000); }
+document.addEventListener('visibilitychange', auto);
+$('#hn').onclick = () => slide(at + 1); $('#hp').onclick = () => slide(at - 1);
+$('#down').onclick = () => $('#cats').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+let sx = 0, sy = 0; $('#hero').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$('#hero').addEventListener('touchend', e => { if (e.target.tagName === 'CANVAS') return; const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) slide(at + (x > 0 ? 1 : -1)); }, { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.target.id === 'hero') { const v = e.isIntersecting; if (v !== onHero) { onHero = v; auto(); if (v) { inEnd = false; placeLogo(true); } } }
+  else if (e.target.id === 'end') { if (e.isIntersecting && !onHero) { inEnd = true; placeLogo(true); } }
+  if (e.target.id !== 'hero') e.target.classList.toggle('on', e.isIntersecting || e.target.classList.contains('on'));
+}), { root: $('#hs'), threshold: .12 }); ['#hero', '#cats', '#end'].forEach(q => io.observe($(q)));
 
-/* ================= خبر، جست‌وجو، نظرات ================= */
-let off = null, page = 'home', lastY = 0;
+/* ستون‌های دسته‌ها */
+const cols = $('#cols'); let act = null;
+function activate(c) { if (act === c) return; act && act.classList.remove('act'); act = c; c.classList.add('act'); }
+cols.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest('.col'); if (c) activate(c); });
+cols.addEventListener('focusin', e => { const c = e.target.closest('.col'); if (c) activate(c); });
+cols.addEventListener('click', e => { const c = e.target.closest('.col'); if (c) go('c-' + c.dataset.c); });
+function ends() { const m = Math.abs(cols.scrollLeft), x = cols.scrollWidth - cols.clientWidth; $('#bp').disabled = m < 4; $('#bn').disabled = m > x - 4; }
+cols.addEventListener('scroll', () => { ends(); if (mob()) { const c = cols.children[Math.round(Math.abs(cols.scrollLeft) / cols.firstElementChild.offsetWidth)]; if (c) activate(c); } }, { passive: true }); addEventListener('resize', ends);
+const step = d => cols.scrollBy({ left: -d * cols.firstElementChild.offsetWidth * (mob() ? 1 : 2), behavior: calm ? 'auto' : 'smooth' });
+$('#bn').onclick = () => step(1); $('#bp').onclick = () => step(-1);
+
+/* ================= دسته، خبر، جست‌وجو، نظرات ================= */
+let off = null; const P = $('#page'), memo = {};
+function category(k) {
+  const c = catOf(k), z = memo['c-' + k] = memo['c-' + k] || { dir: '', lim: 10, y: 0 }, all = live().filter(n => cats(n).includes(k)).sort(newest), F = {};
+  all.forEach(n => { if (n.folder) F[n.folder] = (F[n.folder] || 0) + 1; });
+  const fs = Object.entries(F).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const draw = () => {
+    const l = z.dir ? all.filter(n => n.folder === z.dir) : all;
+    P.innerHTML = `<section class="band" style="padding-top:clamp(96px,16vh,150px)"><div class="bh"><h1><span class="m"><span>${esc(c.label)}</span></span></h1><span class="eye">${fa(l.length)} خبر</span></div>${fs.length > 1 ? `<div class="yrs" role="group" aria-label="موضوع"><button data-f="" aria-pressed="${!z.dir}">همه</button>${fs.map(f => `<button data-f="${esc(f[0])}" aria-pressed="${z.dir === f[0]}">${esc(f[0])}</button>`).join('')}</div>` : ''}<div class="news">${l.slice(0, z.lim).map((n, i) => card(n, !i)).join('')}</div>${l.length > z.lim ? `<div class="moreb"><button class="cta" data-m><b>${fa(l.length - z.lim)} خبر دیگر</b></button></div>` : ''}</section>`;
+    P.onclick = e => { const f = e.target.closest('[data-f]'); if (f) { z.dir = f.dataset.f; z.lim = 10; draw(); $(`#page [data-f="${CSS.escape(z.dir)}"]`).focus({ preventScroll: true }); } else if (e.target.closest('[data-m]')) { const y = P.scrollTop; z.lim += 12; draw(); P.scrollTop = y; } };
+  };
+  draw();
+}
 function prose(t) {
   let h = '', ul = [];
   const flush = () => { if (ul.length) h += `<ul>${ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; ul = []; };
   String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^[•\-–*]\s*(.+)/); if (m) ul.push(m[1]); else { flush(); h += p.length < 60 && !/[.!؟:]$/.test(p) ? `<h3>${esc(p)}</h3>` : `<p>${esc(p)}</p>`; } }); flush(); return h;
 }
 function article(n) {
-  const c = catOf(n.cat), i = Math.max(0, SECS.findIndex(s => s.key === n.cat)), sp = (n.specs || []).map(cleanSpec).filter(Boolean);
-  const more = live().filter(x => x !== n && cats(x).some(k => cats(n).includes(k))).sort(newest).slice(0, 4), u = /^https?:\/\//i.test(n.sourceUrl || '') ? n.sourceUrl : '';
+  const c = catOf(n.cat), sp = (n.specs || []).map(cleanSpec).filter(Boolean), u = /^https?:\/\//i.test(n.sourceUrl || '') ? n.sourceUrl : '';
+  const rel = live().filter(x => x !== n && cats(x).some(k => cats(n).includes(k))).sort(newest).slice(0, 3);
   const src = [n.source && `منبع خبر: ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n.source)}</a>` : esc(n.source)}`, n.imgCredit && `عکس: ${esc(n.imgCredit)}`].filter(Boolean).join('<br>');
-  $('#view').innerHTML = `<article class="art"><header class="ah go"><span class="no">${two(i + 1)}</span><div><h1>${esc(n.title)}</h1><div class="dt"><span>${esc(c.label)}</span><span>${day(n.ts)}</span>${n.badge ? `<span>${esc(cleanSpec(n.badge))}</span>` : ''}</div></div></header>
-  <div class="ab${sp.length || src ? '' : ' solo'}"><div class="side go" style="--d:1"><button data-a="copy">کپی لینک خبر</button><button data-a="toc">نظرات</button><button data-c="${esc(c.key)}">${esc(c.label)}</button></div>
-  <div class="mid"><div class="go" style="--d:1">${tile(n, i, n.cat)}</div><div class="prose go" style="--d:2"><p class="in">${esc(n.summary)}</p>${prose(n.extra)}</div></div>
-  <div class="go" style="--d:3"><div class="fx">${sp.length ? `<h2>نکته‌های کلیدی</h2><dl>${sp.map(s => { const k = s.indexOf(':'), ok = k > 0 && !/\d$|[۰-۹]$/.test(s.slice(0, k)); return ok ? `<div><dt>${esc(s.slice(0, k))}</dt><dd>${esc(s.slice(k + 1).trim())}</dd></div>` : `<div><dt>${esc(s)}</dt></div>`; }).join('')}</dl>` : ''}${src ? `<p class="src">${src}</p>` : ''}</div></div></div></article>
-  <section class="sect" id="cbox"><div>${form(n)}</div></section>${more.length ? `<section class="sect"><div><h2>خبرهای مرتبط</h2>${more.map(row).join('')}</div></section>` : ''}`;
+  P.innerHTML = `<article><header class="ahero">${pic(n, 1500, true)}<div><div class="meta f"><b>${esc(c.label)}</b><span>${day(n.ts)}</span>${n.badge ? `<span>${esc(cleanSpec(n.badge))}</span>` : ''}</div><h1><span class="m" style="--d:1"><span>${esc(n.title)}</span></span></h1></div></header>
+  <div class="abody${sp.length || src ? '' : ' solo'}"><div class="prose"><p class="in">${esc(n.summary)}</p>${prose(n.extra)}<button class="lnk" data-copy>کپی لینک خبر</button></div>
+  <aside class="fx">${sp.length ? `<h2>نکته‌های کلیدی</h2><dl>${sp.map(s => { const k = s.indexOf(':'), ok = k > 0 && !/[\d۰-۹]$/.test(s.slice(0, k)); return ok ? `<div><dt>${esc(s.slice(0, k))}</dt><dd>${esc(s.slice(k + 1).trim())}</dd></div>` : `<div><dt>${esc(s)}</dt></div>`; }).join('')}</dl>` : ''}${src ? `<p class="src">${src}</p>` : ''}</aside></div></article>
+  ${rel.length ? `<section class="sect"><h2>خبرهای مرتبط</h2><div class="news">${rel.map(x => card(x)).join('')}</div></section>` : ''}<section class="sect" id="cbox"><div>${form(n)}</div></section>`;
   comments(n);
 }
-const form = n => `<h2>${n ? 'نظر درباره‌ی این خبر' : 'نظرات و گفت‌وگوها'}</h2><form class="cf" id="cf"><div><label for="cn">نام شما</label><input id="cn" maxlength="40" required autocomplete="nickname"></div><div><label for="ct">نظر یا پرسش</label><textarea id="ct" maxlength="1000" required></textarea></div><div><button class="blk">ارسال نظر</button> <span class="msg" style="margin-inline-start:14px">${C.shared() ? 'برای همه نمایش داده می‌شود' : 'فعلاً فقط در همین مرورگر ذخیره می‌شود'}</span></div></form><div id="cl"></div>`;
+const form = n => `<${n ? 'h2' : 'h1'}>${n ? 'نظر درباره‌ی این خبر' : 'نظرات و گفت‌وگوها'}</${n ? 'h2' : 'h1'}><form class="cf" id="cf"><div><label for="cn">نام شما</label><input id="cn" maxlength="40" required autocomplete="nickname"></div><div><label for="ct">نظر یا پرسش</label><textarea id="ct" maxlength="1000" required></textarea></div><div><button class="cta"><b>ارسال نظر</b><i>${TRI}</i></button> <p class="msg" style="margin-top:10px">${C.shared() ? 'برای همه نمایش داده می‌شود' : 'فعلاً فقط در همین مرورگر ذخیره می‌شود'}</p></div></form><div id="cl"></div>`;
 const drafts = {}; let opened = '';
 function comments(n) {
   const cl = $('#cl'); $('#cn').value = store.get('dgn_name', '');
   const draw = () => {
     $$('.rf', cl).forEach(f => drafts[f.dataset.id] = f.querySelector('textarea').value); const foc = document.activeElement && cl.contains(document.activeElement) ? [document.activeElement.closest('.rf')?.dataset.id, document.activeElement.selectionStart] : null;
     const l = C.list().filter(c => !n || (c.ref && c.ref.id === n.id)).sort((a, b) => b.ts - a.ts);
-    cl.innerHTML = l.map((c, i) => `<div class="cm"><span class="av" style="--g:${DOTS[i % DOTS.length]}">${esc((String(c.name).trim()[0] || '؟'))}</span><div><b>${esc(c.name)}</b><span class="dt">${day(c.ts)}</span>${!n && c.ref ? `<button class="ref" data-n="${esc(c.ref.id)}">${esc(c.ref.title)}</button>` : ''}<p class="tx">${esc(c.text)}</p>${c.replies.map(r => `<div class="rp"><b>${esc(r.name)}</b>${r.owner ? '<span class="own">مدیر سایت</span>' : ''}<span class="dt">${day(r.ts)}</span><p class="tx">${esc(r.text)}</p></div>`).join('')}
-      ${opened === c.id ? `<form class="cf rf" data-id="${esc(c.id)}"><textarea aria-label="متن پاسخ" maxlength="700" required placeholder="پاسخ شما…">${esc(drafts[c.id] || '')}</textarea><div><button class="blk">ثبت پاسخ</button></div></form>` : `<button class="mv" data-r="${esc(c.id)}">پاسخ</button>`}</div></div>`).join('') || '<p class="none">هنوز نظری ثبت نشده. اولین نفر باش.</p>';
+    cl.innerHTML = l.map(c => `<div class="cm"><span class="av">${esc((String(c.name).trim()[0] || '؟'))}</span><div><b>${esc(c.name)}</b><span class="dt">${day(c.ts)}</span>${!n && c.ref ? `<button class="ref" data-n="${esc(c.ref.id)}">${esc(c.ref.title)}</button>` : ''}<p class="tx">${esc(c.text)}</p>${c.replies.map(r => `<div class="rp"><b>${esc(r.name)}</b>${r.owner ? '<span class="own">مدیر سایت</span>' : ''}<span class="dt">${day(r.ts)}</span><p class="tx">${esc(r.text)}</p></div>`).join('')}
+      ${opened === c.id ? `<form class="cf rf" data-id="${esc(c.id)}"><textarea aria-label="متن پاسخ" maxlength="700" required placeholder="پاسخ شما…">${esc(drafts[c.id] || '')}</textarea><div><button class="cta"><b>ثبت پاسخ</b></button></div></form>` : `<button class="lnk" data-r="${esc(c.id)}">پاسخ</button>`}</div></div>`).join('') || '<p class="none">هنوز نظری ثبت نشده. اولین نفر باش.</p>';
     if (foc && foc[0]) { const t = $(`.rf[data-id="${CSS.escape(foc[0])}"] textarea`); if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(foc[1], foc[1]); } }
   };
   off && off(); off = C.on(draw); draw();
   const box = cl.parentNode;
   box.onclick = e => { const r = e.target.closest('[data-r]'); if (r) { opened = r.dataset.r; draw(); $('.rf textarea').focus(); } };
   box.onsubmit = async e => {
-    e.preventDefault(); const f = e.target, b = f.querySelector('.blk'), name = $('#cn').value.trim(), id = f.dataset.id, t = f.querySelector('textarea').value.trim(); if (!t) return;
+    e.preventDefault(); const f = e.target, b = f.querySelector('.cta'), name = $('#cn').value.trim(), id = f.dataset.id, t = f.querySelector('textarea').value.trim(); if (!t) return;
     if (!id && !name) return; b.disabled = true;
     try { if (id) { delete drafts[id]; f.querySelector('textarea').value = ''; opened = ''; await C.reply(id, name || 'ناشناس', t); } else { store.set('dgn_name', name); await C.add(name, t, n); $('#ct').value = ''; } toast(id ? 'پاسخ ثبت شد' : 'نظر ثبت شد'); }
     catch (x) { if (id) { drafts[id] = t; opened = id; f.querySelector('textarea').value = t; draw(); } toast('ثبت نشد؛ دوباره تلاش کن'); }
@@ -203,94 +203,70 @@ function comments(n) {
   };
 }
 function search() {
-  $('#view').innerHTML = `<div class="sbox go"><input id="q" type="search" placeholder="دنبال چی هستی؟" aria-label="جست‌وجو در خبرها" autocomplete="off"><p class="dt" id="qc"></p></div><div class="res" id="qr"></div>`;
-  const q = $('#q'); const draw = () => {
-    const w = norm(q.value).split(/\s+/).filter(Boolean), l = live().filter(n => { const t = norm([n.title, n.summary, n.folder, catOf(n.cat).label, (n.specs || []).join(' ')].join(' ')); return w.every(x => t.includes(x)); }).sort(newest);
-    $('#qc').textContent = w.length ? `${fa(l.length)} نتیجه` : 'تازه‌ترین خبرها'; $('#qr').innerHTML = l.slice(0, w.length ? 40 : 6).map(row).join('') || '<p class="none">چیزی پیدا نشد. واژه‌ی کوتاه‌تری را امتحان کن.</p>';
+  P.innerHTML = `<div class="sbox"><input id="q" type="search" placeholder="دنبال چی هستی؟" aria-label="جست‌وجو در خبرها" autocomplete="off"><p class="dt" id="qc"></p></div><div class="band" style="padding-top:0"><div class="news" id="qr"></div></div>`;
+  const q = $('#q'); q.value = memo.q || ''; let t = 0; const draw = () => {
+    memo.q = q.value; const w = norm(q.value).split(/\s+/).filter(Boolean), l = live().filter(n => { const t = norm([n.title, n.summary, n.folder, catOf(n.cat).label, (n.specs || []).join(' ')].join(' ')); return w.every(x => t.includes(x)); }).sort(newest);
+    $('#qc').textContent = w.length ? `${fa(l.length)} نتیجه` : 'تازه‌ترین خبرها'; $('#qr').innerHTML = l.slice(0, w.length ? 42 : 6).map(n => card(n)).join('') || '<p class="none">چیزی پیدا نشد. واژه‌ی کوتاه‌تری را امتحان کن.</p>';
   };
-  q.oninput = draw; draw(); if (fine) q.focus();
+  q.oninput = () => { clearTimeout(t); t = setTimeout(draw, 90); }; draw(); if (fine) setTimeout(() => q.focus({ preventScroll: true }), 750);
 }
 
 /* ================= مسیرها: ‎#n-شناسه  ‎#c-دسته  ‎#search  ‎#comments  ‎#compare ================= */
-function mark() {
-  const s = SECS[open], sub = page !== 'home';
-  $$('#nav button').forEach(b => +b.dataset.s === open && !sub ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-  $('#crumb').innerHTML = `<button data-h>خانه</button><b>${esc(page === 'news' ? 'متن خبر' : page === 'search' ? 'جست‌وجو' : page === 'comments' ? 'نظرات' : s ? s.label : SITE.sectionTitle)}</b>`;
-  $('#win').classList.toggle('sub', sub); const r = $('#rTop'); r.classList.toggle('home', !sub);
-  r.innerHTML = sub ? '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>'; r.setAttribute('aria-label', sub ? 'بستن و بازگشت' : 'جست‌وجو');
+const css = b => !b ? '' : b.type === 'preset' ? PRESETS[b.value] || '' : b.type === 'color' ? b.value : b.type === 'image' && b.value ? `#3a1f6e url("${String(b.value).replace(/["\\\n]/g, '')}") center/cover` : '';
+const go = h => { menu(false); if (location.hash.slice(1) === h) return; location.hash = h; };
+let key = null, depth = 0, swapT = 0, curT = 0, cmpOn = false;
+const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false); return n ? ['news', h, n] : h.startsWith('c-') && CATS.some(c => c.key === h.slice(2)) ? ['cat', h, h.slice(2)] : /^(search|comments|compare)$/.test(h) ? [h, h] : ['home', 'home', h.startsWith('n-') ? 'lost' : '']; };
+function render([p, h, x]) {
+  if (p === 'compare') return compare(true); compare(false);
+  if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
+  const same = p === 'home' && page === 'home' && key; page = p; key = h; off && off(); off = null; opened = ''; P.onclick = null;
+  $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
+  document.title = p === 'news' ? `${x.title} | ${SITE.siteName}` : p === 'cat' ? `${catOf(x).label} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
+  $('#tl').innerHTML = p === 'home' ? `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>` : `<button class="lnk" data-back>${TRIR}بازگشت</button>`;
+  if (p === 'home') { if (!same) P.innerHTML = ''; if (x === 'lost') toast('این خبر پیدا نشد'); }
+  else if (p === 'news') article(x); else if (p === 'cat') category(x); else if (p === 'search') search(); else { P.innerHTML = `<section class="sect" style="padding-top:120px"><div>${form()}</div></section>`; comments(); }
+  const id = p === 'home' ? 'home' : 'pv'; if (!same) { $$('.view').forEach(v => v.classList.remove('on')); void $('#win').offsetWidth; $('#' + id).classList.add('on'); }
+  if (p !== 'home') { P.scrollTop = p !== 'news' && memo[h] && memo[h].y || 0; if (p !== 'search') P.focus({ preventScroll: true }); }
+  if (p === 'home') { placeLogo(true); auto(); } else { placeLogo(); clearTimeout(timer); } solid();
 }
-const css = b => !b ? '' : b.type === 'preset' ? PRESETS[b.value] || PRESETS.aurora : b.type === 'color' ? b.value : b.type === 'image' && b.value ? `#efebf1 url("${String(b.value).replace(/["\\\n]/g, '')}") center/cover` : '';
-const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
-function route() {
-  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-  if (h === 'compare') return compare(true); compare(false);
-  const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false), v = $('#view');
-  const was = page; page = n ? 'news' : h === 'search' ? h : h === 'comments' ? h : 'home';
-  if (page !== 'home') stopAuto(); off && off(); off = null; opened = '';
-  const bg = css(page === 'news' ? SITE.articleBg : SITE.bg); $('#sky').style.background = bg; $('#sky .blobs').hidden = !!bg;
-  document.title = n ? `${n.title} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
-  if (page === 'home') {
-    v.hidden = true; $('#home').hidden = false; v.classList.remove('live'); setTimeout(() => { if (v.hidden) v.innerHTML = ''; }, 400);
-    const i = h.startsWith('c-') ? SECS.findIndex(s => s.key === h.slice(2)) : -1; if (i > 0 && open !== i) toggle(i, true); else if (open < 0 && !h && was === 'home' && !route.ran) toggle(0, true);
-    if (i < 0 && h && h !== 'home' && h.startsWith('n-')) toast('این خبر پیدا نشد');
-  } else {
-    v.hidden = false; $('#home').hidden = true; v.classList.remove('live');
-    if (n) article(n); else if (page === 'search') search(); else { v.innerHTML = `<section class="sect" style="border:0"><div>${form()}</div></section>`; comments(); }
-    v.scrollTop = 0; void v.offsetWidth; v.classList.add('live'); if (page !== 'search') v.focus({ preventScroll: true });
-  }
-  route.ran = true; mark();
+function route(first) {
+  const r = parse(); if (!first && r[1] === key && !cmpOn && r[0] !== 'compare') return;
+  if (first || calm) return render(r);
+  /* پرده‌ی سرخ؛ اگر وسط راه مسیر عوض شود، مقصد تازه نشان داده می‌شود */
+  const c = $('#cur'); if (!c.classList.contains('go')) { const wide = r[0] === 'compare' || cmpOn; (wide ? document.body : $('#win')).append(c); c.style.position = wide ? 'fixed' : ''; c.style.zIndex = wide ? 80 : ''; c.classList.add('go'); clearTimeout(swapT); clearTimeout(curT); swapT = setTimeout(() => { swapT = 0; render(parse()); }, 610); curT = setTimeout(() => { c.classList.remove('go'); const q = parse(); if (q[1] !== key && q[0] !== 'compare' || (q[0] === 'compare') !== cmpOn) route(); }, 1320); }
 }
-const home = () => go(open > 0 ? 'c-' + SECS[open].key : 'home');
-document.addEventListener('click', e => {
-  const n = e.target.closest('[data-n]'); if (n) return go('n-' + n.dataset.n);
-  const c = e.target.closest('[data-c]'); if (c) { open = -1; return go('c-' + c.dataset.c); }
-  const s = e.target.closest('[data-s]'); if (s) { const i = +s.dataset.s; if (page === 'home') toggle(i, true); else { open = -1; go('c-' + SECS[i].key); } return; }
-  if (e.target.closest('[data-h]')) { go('home'); if (open !== 0) toggle(0, true); return; }
-  const a = e.target.closest('#view [data-a]'); if (!a) return;
-  if (a.dataset.a === 'toc') $('#cbox').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  if (a.dataset.a === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => toast('لینک خبر کپی شد'), () => toast('کپی نشد؛ لینک را از نوار آدرس بردار'));
-});
-$('#rTop').onclick = () => page === 'home' ? go('search') : home();
-$('#logo').onclick = () => { go('home'); if (SECS.length && open !== 0) toggle(0, true); };
-$('#find').onclick = () => go('search'); $('#rCom').onclick = () => go('comments'); $('#cmpBtn').onclick = () => go('compare');
-addEventListener('hashchange', route);
-addEventListener('keydown', e => { if (e.key === 'Escape' && page !== 'home') home(); if (e.key === '/' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); go('search'); } });
-
-/* مقایسه‌گر با پرده‌ی سرخ باز می‌شود و فقط همان موقع بارگذاری می‌شود */
-let cmpOn = false;
 function compare(on) {
   if (on === cmpOn) return; cmpOn = on; let f = $('#cmp');
-  const sw = () => { if (on) { if (!f) { f = document.createElement('iframe'); f.id = 'cmp'; f.title = 'مقایسه‌گر گوشی'; f.src = 'compare.html'; document.body.append(f); } f.classList.add('on'); $('#win').inert = true; } else if (f) { f.remove(); $('#win').inert = false; } };
-  if (calm) return sw(); const c = $('#cur'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); setTimeout(sw, 620); clearTimeout(compare.t); compare.t = setTimeout(() => c.classList.remove('go'), 1300);
+  if (on) { if (G) G.stop(); clearTimeout(timer); f = document.createElement('iframe'); f.id = 'cmp'; f.title = 'مقایسه‌گر گوشی'; f.src = 'compare.html'; f.className = 'on'; f.allow = 'clipboard-write'; document.body.append(f); $('#win').inert = true; if (!key) { page = 'home'; key = 'home'; $('#home').classList.add('on'); $('#tl').innerHTML = `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>`; } }
+  else if (f) { f.remove(); $('#win').inert = false; key = null; }
 }
-addEventListener('message', e => { if (e.data === 'dgn-close' && $('#cmp') && e.source === $('#cmp').contentWindow) home(); });
-
-/* ================= حرکت سه‌بعدی و حلقه‌ی نشانگر ================= */
-if (fine && !calm) {
-  const r = $('#ring'); let x = 0, y = 0, cx = 0, cy = 0, py = 0, raf = 0, cur = null;
-  const loop = () => { raf = 0; cx += (x - cx) * .2; cy += (y - cy) * .2; const v = Math.min(34, Math.abs(y - cy) * .35 + Math.abs(py) * .5); py *= .86; r.style.height = 34 + v + 'px'; r.style.transform = `translate(${cx}px,${cy - v / 2}px)`; if (Math.abs(x - cx) + Math.abs(y - cy) + Math.abs(py) > .3) raf = requestAnimationFrame(loop); };
-  const kick = () => raf || (raf = requestAnimationFrame(loop));
-  addEventListener('pointermove', e => {
-    x = e.clientX; y = e.clientY; r.style.opacity = /INPUT|TEXTAREA/.test(e.target.tagName) ? 0 : 1; kick();
-    const t = e.target.closest && e.target.closest('.tile'); if (cur && cur !== t) { cur.style.setProperty('--rx', '0deg'); cur.style.setProperty('--ry', '0deg'); } cur = t;
-    if (t) { const b = t.getBoundingClientRect(); t.style.setProperty('--ry', ((x - b.left) / b.width - .5) * 24 + 'deg'); t.style.setProperty('--rx', (.5 - (y - b.top) / b.height) * 20 + 'deg'); }
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => r.style.opacity = 0);
-  $('#home').addEventListener('wheel', e => { py = Math.max(-60, Math.min(60, e.deltaY)); kick(); }, { passive: true });
-}
-if (!calm) setInterval(() => { if (document.hidden) return; $$('.open .glass').forEach(g => { const s = [...g.children], i = s.findIndex(x => x.classList.contains('on')); if (s.length < 2) return; s[i].classList.remove('on'); s[(i + 1) % s.length].classList.add('on'); }); }, 2200);
+const back = () => { if (depth > 0) { depth -= 2; history.back(); } else location.hash = 'home'; };
+addEventListener('hashchange', () => { depth++; route(); });
+addEventListener('message', e => { if (e.data === 'dgn-close' && $('#cmp') && e.source === $('#cmp').contentWindow) back(); });
+function menu(on) { const p = $('#panel'), m = $('#menu'); p.classList.toggle('on', on); m.setAttribute('aria-expanded', on); m.classList.toggle('x', on); p.inert = !on; auto(); }
+$('#menu').onclick = () => menu(!$('#panel').classList.contains('on')); $('#panel').inert = true;
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'home' && page === 'home') { menu(false); return $('#hs').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } return go(g.dataset.go); }
+  const n = e.target.closest('[data-n]'); if (n) return go('n-' + n.dataset.n);
+  if (e.target.closest('[data-back]')) { if ($('#panel').classList.contains('on')) return menu(false); return back(); }
+  if (e.target.closest('[data-copy]')) (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => toast('لینک خبر کپی شد'), () => toast('کپی نشد؛ لینک را از نوار آدرس بردار'));
+});
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') return; if (e.key === 'Escape') { if ($('#panel').classList.contains('on')) menu(false); else if (page !== 'home') back(); } if (e.key === '/') { e.preventDefault(); go('search'); } const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d && page === 'home' && onHero && !cmpOn) slide(at + d); });
+const solid = () => $('#top').classList.toggle('solid', (page === 'home' ? $('#hs') : P).scrollTop > 60);
+[$('#hs'), P].forEach(s => s.addEventListener('scroll', solid, { passive: true }));
+$$('.cta>i').forEach(i => i.innerHTML = TRI); $('#hp').innerHTML = $('#bp').innerHTML = TRIR; $('#hn').innerHTML = $('#bn').innerHTML = TRI; $('#down').insertAdjacentHTML('beforeend', TRI);
 
 /* ================= شروع: اول کش، بعد نسخه‌ی تازه ================= */
 (async function start() {
   const c = store.get(CACHE, null); let shown = '';
-  const show = d => { const k = JSON.stringify(d); if (k === shown) return; const first = !shown; shown = k; apply(d); const keep = open; if (!first && (page !== 'home' || $('#home').scrollTop > 60)) return; build(); route.ran = first ? false : true; if (first) route(); else if (keep >= 0) toggle(Math.min(keep, SECS.length - 1), true); };
+  const show = d => { const k = JSON.stringify(d); if (k === shown) return; const first = !shown; shown = k; apply(d); if (first) { build(); $('#load').hidden = true; route(true); } else if (page === 'home' && !cmpOn && $('#hs').scrollTop < 60) build(); };
   if (c && c['settings/site']) show(c);
   try {
     const d = window.DGN_INLINE || await fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); });
     if (!d.docs || !Object.keys(d.docs).some(k => k.startsWith('news/'))) throw 0;
     store.set(CACHE, d.docs); show(d.docs);
   } catch (e) {     // نسخه‌ی سالم قبلی هرگز پاک نمی‌شود
-    if (shown) return; $('#secs').innerHTML = '<div id="load"><h2>خبرها بارگذاری نشد</h2><p>اینترنت را بررسی کن و دوباره امتحان کن.</p><br><button class="blk" id="rt">تلاش دوباره</button></div>'; $('#rt').onclick = () => { $('#secs').innerHTML = '<div id="load"><h2>در حال آوردن خبرها…</h2></div>'; start(); }; mark();
+    if (shown) return; $('#load').innerHTML = '<h2>خبرها بارگذاری نشد</h2><p>اینترنت را بررسی کن و دوباره امتحان کن.</p><button class="cta" id="rt"><b>تلاش دوباره</b></button>'; $('#rt').onclick = () => { $('#load').innerHTML = '<h2>DIGINEWSRA</h2><p>در حال آوردن خبرها…</p>'; start(); };
   }
 })();
 }
