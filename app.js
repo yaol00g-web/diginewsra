@@ -144,7 +144,7 @@ $('#hero').addEventListener('touchend', e => { if (sx == null) return; const x =
    فقط opacity پنج لایه عوض می‌شود؛ وقتی رنگ به مقصد رسید حلقه می‌ایستد. */
 const HUE = [...$('#hue').children]; let mix = [1, 0, 0, 0, 0], hueRaf = 0, hueT = 0;
 function hueGoal() {
-  const s = $('#hs'), H = s.clientHeight || 1, y = s.scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[at % 5] = 1;
+  const s = $('#hs'), H = s.clientHeight || 1, y = s.scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[[0, 1, 3, 4][at % 4]] = 1;
   $$('#hs>section').forEach((e, i) => { if (!i || !e.offsetHeight) return; const q = Math.min(1, Math.max(0, (y - e.offsetTop) / (H * .9) + .5)), f = q * q * (3 - 2 * q); g = g.map((v, k) => v * (1 - f) + (k === e.dataset.t - 1 ? f : 0)); });
   return g;
 }
@@ -203,15 +203,29 @@ function prose(t) {
   const flush = () => { if (ul.length) h += `<ul>${ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; ul = []; };
   String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^[•\-–*]\s*(.+)/); if (m) ul.push(m[1]); else { flush(); h += p.length < 60 && !/[.!؟:]$/.test(p) ? `<h3>${esc(p)}</h3>` : `<p>${esc(p)}</p>`; } }); flush(); return h;
 }
+/* ابزار مطالعه؛ انتخاب کاربر برای خبرهای بعدی می‌ماند */
+const FS = [17, 19, 21, 24, 27], PAPER = [['dark', 'تیره', '#120a22'], ['cream', 'کرم', '#f6ecd9'], ['light', 'روشن', '#ffffff']], RD = { s: 1, p: 'dark', ...store.get('dgn_read', {}) };
+const tools = n => { const w = [n.title, n.summary, n.extra].join(' ').split(/\s+/).length, m = Math.round(w / 180); return `<div class="rtool"><span>${m < 1 ? 'کمتر از یک دقیقه' : fa(m) + ' دقیقه'} مطالعه</span><div role="group" aria-label="اندازه‌ی متن"><button data-fs="-1" aria-label="متن کوچک‌تر" style="font-size:15px">الف−</button><button data-fs="1" aria-label="متن بزرگ‌تر" style="font-size:20px">الف+</button></div><div class="pp" role="group" aria-label="رنگ صفحه">${PAPER.map(p => `<button data-pp="${p[0]}" aria-label="زمینه‌ی ${p[1]}" title="${p[1]}" style="--p:${p[2]}"><i></i></button>`).join('')}</div></div>`; };
+function reading() {
+  if (!FS[RD.s]) RD.s = 1; if (!PAPER.some(p => p[0] === RD.p)) RD.p = 'dark';
+  P.dataset.p = RD.p; P.style.setProperty('--fs', FS[RD.s] + 'px');
+  $$('[data-pp]', P).forEach(b => b.setAttribute('aria-pressed', b.dataset.pp === RD.p)); $$('[data-fs]', P).forEach(b => b.disabled = !FS[RD.s + +b.dataset.fs]);
+}
+P.addEventListener('click', e => { const b = e.target.closest('[data-fs],[data-pp]'); if (!b) return; if (b.dataset.pp) RD.p = b.dataset.pp; else RD.s += +b.dataset.fs; store.set('dgn_read', RD); reading(); });
+/* خبر بعدی و قبلی، در همین تب تا خواندن پیوسته بماند */
+function around(n) {
+  const l = live().sort(newest), i = l.indexOf(n), a = (x, t, k) => x ? `<a class="${k}" href="#n-${esc(encodeURIComponent(x.id))}"><small>${t}</small>${esc(x.title)}</a>` : '';
+  return `<nav class="pn" aria-label="خبرهای دیگر">${a(l[i - 1], 'خبر قبلی', 'pv')}${a(l[i + 1], 'خبر بعدی', 'nx')}</nav>`;
+}
 function article(n) {
   const c = catOf(n.cat), sp = (n.specs || []).map(cleanSpec).filter(Boolean), u = /^https?:\/\//i.test(n.sourceUrl || '') ? n.sourceUrl : '';
   const rel = live().filter(x => x !== n && cats(x).some(k => cats(n).includes(k))).sort(newest).slice(0, 3);
   const src = [n.source && `منبع خبر: ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n.source)}</a>` : esc(n.source)}`, n.imgCredit && `عکس: ${esc(n.imgCredit)}`].filter(Boolean).join('<br>');
   P.innerHTML = `<article><header class="ahero">${pic(n, 1500, true)}<div><div class="meta f"><b>${esc(c.label)}</b><span>${day(n.ts)}</span>${n.badge ? `<span>${esc(cleanSpec(n.badge))}</span>` : ''}</div><h1><span class="m" style="--d:1"><span>${esc(n.title)}</span></span></h1></div></header>
-  <div class="abody${sp.length || src ? '' : ' solo'}"><div class="prose"><p class="in">${esc(n.summary)}</p>${prose(n.extra)}<button class="lnk" data-copy>کپی لینک خبر</button></div>
-  <aside class="fx">${sp.length ? `<h2>نکته‌های کلیدی</h2><dl>${sp.map(s => { const k = s.indexOf(':'), ok = k > 0 && !/[\d۰-۹]$/.test(s.slice(0, k)); return ok ? `<div><dt>${esc(s.slice(0, k))}</dt><dd>${esc(s.slice(k + 1).trim())}</dd></div>` : `<div><dt>${esc(s)}</dt></div>`; }).join('')}</dl>` : ''}${src ? `<p class="src">${src}</p>` : ''}</aside></div></article>
+  <div class="abody${sp.length || src ? '' : ' solo'}"><div class="prose">${tools(n)}<p class="in">${esc(n.summary)}</p>${prose(n.extra)}<button class="lnk" data-copy>کپی لینک خبر</button></div>
+  <aside class="fx">${sp.length ? `<h2>نکته‌های کلیدی</h2><dl>${sp.map(s => { const k = s.indexOf(':'), ok = k > 0 && !/[\d۰-۹]$/.test(s.slice(0, k)); return ok ? `<div><dt>${esc(s.slice(0, k))}</dt><dd>${esc(s.slice(k + 1).trim())}</dd></div>` : `<div><dt>${esc(s)}</dt></div>`; }).join('')}</dl>` : ''}${src ? `<p class="src">${src}</p>` : ''}</aside></div></article>${around(n)}
   ${rel.length ? `<section class="sect"><h2>خبرهای مرتبط</h2><div class="news">${rel.map((x, i) => card(x, '', i)).join('')}</div></section>` : ''}<section class="sect" id="cbox"><div>${form(n)}</div></section>`;
-  comments(n); $$('.prose>*,.fx dl>div', P).forEach((e, i) => { if (e.tagName !== 'BUTTON') e.classList.add('rv', 'v0'); }); reveal(P);
+  comments(n); reading(); reveal(P);
 }
 const form = n => `<${n ? 'h2' : 'h1'}>${n ? 'نظر درباره‌ی این خبر' : 'نظرات و گفت‌وگوها'}</${n ? 'h2' : 'h1'}><form class="cf" id="cf"><div><label for="cn">نام شما</label><input id="cn" maxlength="40" required autocomplete="nickname"></div><div><label for="ct">نظر یا پرسش</label><textarea id="ct" maxlength="1000" required></textarea></div><div><button class="cta"><b>ارسال نظر</b><i>${TRI}</i></button> <p class="msg" style="margin-top:10px">${C.shared() ? 'برای همه نمایش داده می‌شود' : 'فعلاً فقط در همین مرورگر ذخیره می‌شود'}</p></div></form><div id="cl"></div>`;
 const drafts = {}; let opened = '';
@@ -258,7 +272,7 @@ const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.sli
 function render([p, h, x]) {
   if (p === 'compare') return compare(true); compare(false);
   if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
-  const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') hue(); off && off(); off = null; opened = ''; P.onclick = null;
+  const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') hue(); off && off(); off = null; opened = ''; P.onclick = null; delete P.dataset.p;
   $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
   document.title = p === 'news' ? `${x.title} | ${SITE.siteName}` : p === 'cat' ? `${catOf(x).label} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
   $('#tl').innerHTML = p === 'home' ? `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>` : `<button class="lnk" data-back>${TRIR}${depth || p !== 'news' ? 'بازگشت' : 'صفحه‌ی اصلی'}</button>`;
@@ -294,7 +308,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-copy]')) (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => toast('لینک خبر کپی شد'), () => toast('کپی نشد؛ لینک را از نوار آدرس بردار'));
 });
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Escape') return; if (e.key === 'Escape') { if (page !== 'home') back(); } if (e.key === '/') { e.preventDefault(); Q.focus(); } const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d && page === 'home' && onHero && !cmpOn) slide(at + d); });
-const solid = () => { const s = page === 'home' ? $('#hs') : P; const d = s.scrollTop > 60; $('#top').classList.toggle('solid', d); $('#fab').classList.toggle('min', d); $('#rd').style.transform = `scaleX(${page === 'news' ? Math.min(1, s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) : 0})`; };
+let lastY = 0;
+const solid = () => { const s = page === 'home' ? $('#hs') : P; if (page === 'news') { const y = s.scrollTop; if (Math.abs(y - lastY) > 8 || y < 60) { $('#fab').classList.toggle('off', y < 60 ? mob() : y > lastY); lastY = y; } } const d = s.scrollTop > 60; $('#top').classList.toggle('solid', d); $('#fab').classList.toggle('min', d || page === 'news'); $('#rd').style.transform = `scaleX(${page === 'news' ? Math.min(1, s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) : 0})`; };
 [$('#hs'), P].forEach(s => s.addEventListener('scroll', solid, { passive: true }));
 $$('.cta>i').forEach(i => i.innerHTML = TRI); $('#hp').innerHTML = $('#fp').innerHTML = TRIR; $('#hn').innerHTML = $('#fn').innerHTML = TRI;
 
