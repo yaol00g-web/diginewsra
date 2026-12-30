@@ -79,6 +79,8 @@ void main(){
   const pts = [], ix = [];
   for (let j = 0; j <= GV; j++) for (let i = 0; i <= GU; i++) pts.push(i / GU * 2 - 1, j / GV);
   for (let j = 0; j < GV; j++) for (let i = 0; i < GU; i++) { const a = j * (GU + 1) + i, b = a + GU + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  /* توری نصف‌شده برای دستگاه کند */
+  const full = ix.length; for (let j = 0; j < GV; j += 2) for (let i = 0; i < GU; i += 2) { const a = j * (GU + 1) + i, b = a + 2 * (GU + 1); ix.push(a, b, a + 2, a + 2, b, b + 2); }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -94,14 +96,14 @@ void main(){
   let cur = PAL.violet.map(c => c.slice()), tgt = PAL.violet;
   const pose = { rx: -.35, ry: .1, rz: 0, s: 1, x: 0, y: 0, open: 1, fade: 1, loose: 1 }, to = Object.assign({}, pose);
   let mx = 0, my = 0, smx = 0, smy = 0, box = null, raf = 0, last = 0, t0 = performance.now(), W = 0, H = 0, seen = true, res = 1, slow = 0, turn = 0, vel = 0, dragX = null;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches, half = false, clock = 2;
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (dragX != null) { const d = e.clientX - dragX; dragX = e.clientX; turn += d * .006; vel = d * .3; } }, { passive: true });
   cv.addEventListener('pointerdown', e => dragX = e.clientX); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => dragX = null));
   const ro = new ResizeObserver(() => { if (box) { W = box.clientWidth; H = box.clientHeight; kick(); } }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; kick(); });
   function draw(now) {
     raf = 0; if (!box || !box.isConnected || document.hidden || !seen || !W) return;
     /* دستگاه کند: کیفیت خودکار کم می‌شود تا حرکت روان بماند */
-    const gap = now - last; if (gap < 200) { slow = Math.max(0, slow + (gap > 24 ? 1 : -.5)); if (slow > 24 && res > .7) { res *= .85; slow = 0; } }
+    const gap = now - last; if (gap < 1500) { slow = Math.max(0, slow + (gap > 60 ? 4 : gap > 24 ? 1 : -.5)); if (slow > 24) { slow = 0; if (res > .56) { res = Math.max(.55, res * (gap > 60 ? .6 : .85)); half = res < .75; } else if (gap > 60) still = true; } }
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75) * res;
     const w = Math.max(2, Math.round(W * dpr)), h = Math.max(2, Math.round(H * dpr));
@@ -109,13 +111,13 @@ void main(){
     const e = 1 - Math.exp(-dt * 3.2); for (const k in pose) pose[k] += (to[k] - pose[k]) * e;
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) cur[i][j] += (tgt[i][j] - cur[i][j]) * e;
     smx += (mx - smx) * e; smy += (my - smy) * e; vel *= Math.exp(-dt * 1.6); if (dragX == null) turn += (vel + (still ? 0 : .05)) * dt;
-    const T = still ? 2 : (now - t0) / 1000;
+    if (!still) clock = (now - t0) / 1000; const T = clock;
     gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(U.T, T); gl.uniform1f(U.ASP, w / h); gl.uniform1f(U.SCL, pose.s); gl.uniform1f(U.OPEN, pose.open + (still ? 0 : .035 * Math.sin(T * .6))); gl.uniform1f(U.LOOSE, pose.loose); gl.uniform1f(U.FADE, pose.fade);
     gl.uniform3f(U.ROT, pose.rx + smy * .35 + .05 * Math.sin(T * .4), pose.ry + smx * .5 + .09 * Math.sin(T * .31), pose.rz + turn + .05 * Math.sin(T * .23));
     gl.uniform2f(U.OFF, pose.x, pose.y);
     [U.C1, U.C2, U.C3, U.CK, U.CR].forEach((l, i) => gl.uniform3fv(l, cur[i]));
-    gl.drawElementsInstanced(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0, N + (small ? 7 : 11));
+    gl.drawElementsInstanced(gl.TRIANGLES, half ? ix.length - full : full, gl.UNSIGNED_SHORT, half ? full * 2 : 0, N + (small ? 7 : 11));
     if (!still || Math.abs(to.s - pose.s) > .002 || Math.abs(to.ry - pose.ry) > .002) raf = requestAnimationFrame(draw);
   }
   function kick() { if (!raf && box) { last = performance.now(); raf = requestAnimationFrame(draw); } }
