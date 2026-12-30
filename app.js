@@ -92,8 +92,9 @@ const iconOf = k => EXTRA[k] || (window.DGN_ICONS || {})[ICON[k]] || '';
 const badge = (k, cls = '') => iconOf(k) ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${iconOf(k)}"/></svg>` : '';
 const pic = (n, w, eager) => `<span class="pic" style="--c:${colOf(n.cat)}"><span class="fb">${badge(n.cat) || esc(catOf(n.cat).label.slice(0, 2))}</span>${img(n, w, eager)}</span>`;
 const cleanSpec = s => String(s).replace(/^[^\p{L}\p{N}]+/u, '').trim();
-/* رنگ هر دسته از پنل می‌آید؛ خبر همیشه در تب تازه باز می‌شود */
-const colOf = k => /^#[0-9a-f]{3,8}$/i.test(catOf(k).color || '') ? catOf(k).color : '#a78bfa';
+/* رنگ دسته‌ها از یک خانواده است (آبی، نیلی، بنفش) تا با صفحه هماهنگ بماند؛ خبر همیشه در تب تازه باز می‌شود */
+const TINT = ['#8f7bff', '#5f9dff', '#a878ff', '#4db2ff', '#7a90ff', '#b48dff', '#4f86ff', '#98a4ff'];
+const colOf = k => TINT[Math.max(0, CATS.findIndex(c => c.key === k)) % TINT.length];
 const link = n => `href="#n-${esc(encodeURIComponent(n.id))}" target="_blank" rel="noopener" style="--c:${colOf(n.cat)}"`;
 const tag = n => `<span class="tag"><b>${esc(catOf(n.cat).label)}</b><span>${day(n.ts)}</span></span>`;
 const card = (n, size = '', i = 0) => `<a class="card rv v${i % 4} ${size}" ${link(n).replace('style="', `style="--i:${i % 3};`)}>${pic(n, size ? 1000 : 640)}<span class="tx">${tag(n)}<h3>${esc(n.title)}</h3><p><span>${esc(n.summary)}</span></p></span></a>`;
@@ -144,7 +145,7 @@ $('#hero').addEventListener('touchend', e => { if (sx == null) return; const x =
    فقط opacity پنج لایه عوض می‌شود؛ وقتی رنگ به مقصد رسید حلقه می‌ایستد. */
 const HUE = [...$('#hue').children]; let mix = [1, 0, 0, 0, 0], hueRaf = 0, hueT = 0;
 function hueGoal() {
-  const s = $('#hs'), H = s.clientHeight || 1, y = s.scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[[0, 1, 3, 4][at % 4]] = 1;
+  const s = $('#hs'), H = s.clientHeight || 1, y = s.scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[at % 5] = 1;
   $$('#hs>section').forEach((e, i) => { if (!i || !e.offsetHeight) return; const q = Math.min(1, Math.max(0, (y - e.offsetTop) / (H * .9) + .5)), f = q * q * (3 - 2 * q); g = g.map((v, k) => v * (1 - f) + (k === e.dataset.t - 1 ? f : 0)); });
   return g;
 }
@@ -204,7 +205,7 @@ function prose(t) {
   String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^[•\-–*]\s*(.+)/); if (m) ul.push(m[1]); else { flush(); h += p.length < 60 && !/[.!؟:]$/.test(p) ? `<h3>${esc(p)}</h3>` : `<p>${esc(p)}</p>`; } }); flush(); return h;
 }
 /* ابزار مطالعه؛ انتخاب کاربر برای خبرهای بعدی می‌ماند */
-const FS = [17, 19, 21, 24, 27], PAPER = [['dark', 'تیره', '#120a22'], ['cream', 'کرم', '#f6ecd9'], ['light', 'روشن', '#ffffff']], RD = { s: 1, p: 'dark', ...store.get('dgn_read', {}) };
+const FS = [17, 19, 21, 24, 27], PAPER = [['dark', 'تیره', '#0b0d2b'], ['soft', 'آبی ملایم', '#e6eaff'], ['light', 'روشن', '#ffffff']], RD = { s: 1, p: 'dark', ...store.get('dgn_read', {}) };
 const tools = n => { const w = [n.title, n.summary, n.extra].join(' ').split(/\s+/).length, m = Math.round(w / 180); return `<div class="rtool"><span>${m < 1 ? 'کمتر از یک دقیقه' : fa(m) + ' دقیقه'} مطالعه</span><div role="group" aria-label="اندازه‌ی متن"><button data-fs="-1" aria-label="متن کوچک‌تر" style="font-size:15px">الف−</button><button data-fs="1" aria-label="متن بزرگ‌تر" style="font-size:20px">الف+</button></div><div class="pp" role="group" aria-label="رنگ صفحه">${PAPER.map(p => `<button data-pp="${p[0]}" aria-label="زمینه‌ی ${p[1]}" title="${p[1]}" style="--p:${p[2]}"><i></i></button>`).join('')}</div></div>`; };
 function reading() {
   if (!FS[RD.s]) RD.s = 1; if (!PAPER.some(p => p[0] === RD.p)) RD.p = 'dark';
