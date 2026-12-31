@@ -1,7 +1,9 @@
 /* واسط امن DIGINEWSRA AI برای Cloudflare Workers.
    کلیدها فقط در «Secret» نگه‌داری می‌شوند؛ هرگز آن‌ها را در این فایل یا در مخزن ننویس.
-   لازم:   AI_KEY (Secret) · AI_URL · AI_MODEL
-   بهتر:   SEARCH_KEY (Secret، کلید رایگان tavily.com) برای جست‌وجوی کامل وب
+   لازم:   AI_KEYS (Secret) هر کلید در یک خط. کلید سرویس دیگر:  آدرس | مدل | کلید
+           AI_URL آدرس پایه برای خط‌هایی که فقط کلیدند
+   بهتر:   AI_MODEL نام مدل؛ اگر خالی باشد از فهرست خود سرویس انتخاب می‌شود
+           SEARCH_KEY (Secret، کلید رایگان tavily.com) برای جست‌وجوی کامل وب
    اختیاری: ORIGINS (آدرس سایت‌های مجاز، با ویرگول) */
 const HOME = 'https://yaol00g-web.github.io';
 const RULES = `تو «DIGINEWSRA AI» هستی، دستیار فارسی‌زبان سایت DIGINEWSRA. به هر پرسشی در هر موضوعی جواب می‌دهی: گوشی و فناوری، درس، برنامه‌نویسی، سلامت، سفر، نوشتن، ترجمه و هر چیز دیگر.
@@ -12,9 +14,57 @@ const RULES = `تو «DIGINEWSRA AI» هستی، دستیار فارسی‌زب�
 const PLAN = `Decide whether the user's last message needs a web search (news, prices, releases, people, places, statistics, anything recent or that you are unsure of). If it does, reply with ONLY one short search query in the language most likely to find good sources (English for technology). If it does not (greetings, maths, writing, translation, code, stable general knowledge), reply with ONLY: NO`;
 const hits = new Map();           // سقف ساده برای هر آی‌پی، کنار محدودکننده‌ی Cloudflare
 const tooMany = ip => { const now = Date.now(), l = (hits.get(ip) || []).filter(t => now - t < 60000); l.push(now); hits.set(ip, l); if (hits.size > 5000) hits.clear(); return l.length > 12; };
-const base = env => env.AI_URL.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+const root = u => u.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+/* هر خط: «کلید» یا «آدرس | مدل | کلید» */
+function keys(env) {
+  const seen = new Set();
+  return `${env.AI_KEY || ''}\n${env.AI_KEYS || ''}`.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|').map(x => x.trim()); return p.length > 2 ? { url: root(p[0]), model: p[1], key: p[2] } : { url: root(env.AI_URL || ''), model: (env.AI_MODEL || '').trim(), key: p[0] }; }).filter(k => k.key && /^https?:\/\//.test(k.url) && !seen.has(k.url + k.key) && seen.add(k.url + k.key));
+}
 const text = m => typeof m.content === 'string' ? m.content : m.content.filter(p => p.type === 'text').map(p => p.text).join(' ');
-const model = (env, body, signal) => fetch(base(env) + '/chat/completions', { method: 'POST', signal, headers: { Authorization: 'Bearer ' + env.AI_KEY.trim(), 'Content-Type': 'application/json' }, body: JSON.stringify({ model: env.AI_MODEL.trim(), ...body }) });
+
+/* ---------- چرخه‌ی کلیدها ----------
+   همیشه از اولین کلید سالم شروع می‌شود. کلیدی که سهمش تمام شده یا خراب است مدتی کنار می‌رود و پیام همان لحظه به کلید بعدی می‌رسد؛
+   با تمام شدن مدت، خودش به چرخه برمی‌گردد. */
+const rest = new Map(), picked = new Map(), id = k => k.url + '\n' + k.key, MIN = 60000;
+const bench = (k, ms) => rest.set(id(k), Date.now() + ms);
+function line(env) {
+  const now = Date.now(), all = keys(env), until = k => rest.get(id(k)) || 0, ready = all.filter(k => until(k) <= now);
+  return ready.length ? ready : all.sort((a, b) => until(a) - until(b)).slice(0, 1);      // همه تمام شده‌اند: آن که زودتر تازه می‌شود
+}
+/* فقط برای رسیدن سرآیند پاسخ مهلت می‌گذارد، نه برای کل جواب */
+async function call(url, o, signal, ms) {
+  const c = new AbortController(), stop = () => c.abort(), t = setTimeout(stop, ms); if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop, { once: true }); }
+  try { return await fetch(url, { ...o, signal: c.signal }); } finally { clearTimeout(t); }
+}
+const auth = k => ({ Authorization: 'Bearer ' + k.key, 'Content-Type': 'application/json' });
+async function models(k, signal) { const r = await call(k.url + '/models', { headers: auth(k) }, signal, 8000); if (!r.ok) { await r.body?.cancel(); return { status: r.status, list: [] }; } const d = await r.json().catch(() => ({})); return { status: 200, list: (d.data || []).map(m => String(m.id || '')).filter(Boolean) }; }
+async function nameOf(k, signal) {
+  if (k.model) return k.model; if (picked.has(id(k))) return picked.get(id(k));
+  const d = await models(k, signal); if (d.status === 401) { bench(k, 360 * MIN); return ''; }
+  const l = d.list.filter(m => !/embed|image|tts|whisper|audio|speech|rerank|moderation|guard|video|realtime/i.test(m)), m = [/gpt/i, /claude/i, /gemini/i, /deepseek|qwen|llama/i].map(x => l.find(y => x.test(y))).find(Boolean) || l[0] || ''; if (m) picked.set(id(k), m); return m;
+}
+/* مدت کنار ماندن کلید، از روی پاسخ سرویس */
+function pause(status, after, why) {
+  const s = Number(after), wait = after ? (s > 0 ? s * 1000 : Date.parse(after) - Date.now()) : 0;
+  if (status === 401) return 360 * MIN; if (status === 402 || /quota|insufficient|balance|credit|daily|per day|exceed.*limit|余额|额度/i.test(why)) return Math.max(wait || 0, 60 * MIN);
+  if (status === 429) return Math.min(Math.max(wait || MIN, 1000), 1440 * MIN); return status === 403 ? 60 * MIN : MIN;
+}
+async function model(env, body, signal) {
+  let last = null; const dead = new Set();
+  for (const k of line(env)) {
+    const kind = k.url + '|' + k.model; if (dead.has(kind)) continue;
+    try {
+      const m = await nameOf(k, signal); if (!m) { if (!(rest.get(id(k)) > Date.now())) bench(k, MIN); last = last || { ok: false, status: 502, body: null }; continue; }
+      const r = await call(k.url + '/chat/completions', { method: 'POST', headers: auth(k), body: JSON.stringify({ model: m, ...body }) }, signal, 30000);
+      if (r.ok) { rest.delete(id(k)); return r; }
+      const why = (await r.text().catch(() => '')).slice(0, 600), money = /quota|insufficient|balance|credit/i.test(why); last = { ok: false, status: r.status, body: null };
+      if ([400, 404, 413, 415, 422].includes(r.status) && !money) dead.add(kind);      // مشکل از خود درخواست یا مدل است، نه کلید
+      else bench(k, pause(r.status, r.headers.get('Retry-After'), why));
+      console.log('key', keys(env).findIndex(x => id(x) === id(k)) + 1, r.status);
+    } catch (e) { if (signal && signal.aborted) throw e; bench(k, MIN); console.log('key unreachable'); }
+  }
+  return last || { ok: false, status: 503, body: null };
+}
 const json = (u, o = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw new Error('search ' + r.status); return r.json(); });
 const web = r => r.filter(x => x && /^https?:\/\//.test(x.url)).map(x => ({ title: String(x.title || x.url).slice(0, 160), url: String(x.url).slice(0, 600), body: String(x.body || '').replace(/\s+/g, ' ').slice(0, 1400), date: x.date || '' }));
 
@@ -29,11 +79,15 @@ function clean(list) {
   const l = (Array.isArray(list) ? list : []).filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && (m.content.trim() || m.image)).slice(-12);
   return l.map((m, i) => { const t = m.content.slice(0, 6000), img = i === l.length - 1 && m.role === 'user' && typeof m.image === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.image) ? m.image : ''; return { role: m.role, content: img ? [{ type: 'text', text: t || 'این عکس را توضیح بده.' }, { type: 'image_url', image_url: { url: img } }] : t }; });
 }
-/* باز کردن آدرس واسط در مرورگر، وضعیت تنظیم‌ها را نشان می‌دهد (بدون نمایش هیچ مقدار) */
+/* باز کردن آدرس واسط در مرورگر، وضعیت تک‌تک کلیدها را نشان می‌دهد (بدون نمایش خود کلید) */
 async function status(env) {
-  const miss = ['AI_KEY', 'AI_URL', 'AI_MODEL'].filter(k => !env[k]); let s = miss.length ? 'تنظیم نشده: ' + miss.join('، ') : '';
-  if (!s) try { const r = await fetch(base(env) + '/models', { headers: { Authorization: 'Bearer ' + env.AI_KEY.trim() }, signal: AbortSignal.timeout(8000) }); s = r.ok ? 'کلید و آدرس درست است. واسط آماده است.' : r.status === 401 || r.status === 403 ? 'سرویس کلید را قبول نکرد.' : `سرویس پاسخ ${r.status} داد؛ آدرس AI_URL را بررسی کن.`; } catch (e) { s = 'به آدرس AI_URL وصل نشدم.'; }
-  return new Response(`DIGINEWSRA AI\n${s}\nجست‌وجوی وب: ${env.SEARCH_KEY ? 'کامل' : 'محدود به ویکی‌پدیا و تیتر خبرها (SEARCH_KEY تنظیم نشده)'}`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const l = keys(env), out = ['DIGINEWSRA AI'];
+  if (!env.AI_KEYS && !env.AI_KEY) out.push('تنظیم نشده: AI_KEYS'); else if (!l.length) out.push('تنظیم نشده یا نادرست: AI_URL (باید با https شروع شود)');
+  const res = await Promise.all(l.slice(0, 20).map(async k => { try { return { k, ...await models(k) }; } catch (e) { return { k, status: 0, list: [] }; } }));
+  res.forEach(({ k, status: c, list }, i) => { const t = (rest.get(id(k)) || 0) - Date.now(); out.push(`کلید ${String(i + 1).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}: ` + (c === 0 ? 'به آدرس سرویس وصل نشدم' : c === 401 || c === 403 ? 'سرویس قبولش نکرد' : c === 200 ? (t > 0 ? `سهمش تمام شده، حدود ${Math.ceil(t / MIN)} دقیقه‌ی دیگر دوباره امتحان می‌شود` : 'آماده') + (k.model && list.length && !list.includes(k.model) ? `؛ مدل ${k.model} در فهرست سرویس نیست` : '') : `سرویس پاسخ ${c} داد؛ آدرس را بررسی کن`)); });
+  const ok = res.filter(x => x.status === 200), names = [...new Set(ok.flatMap(x => x.list))]; if (l.length) out.push(ok.length ? `واسط آماده است: ${ok.length} کلید از ${l.length}` : 'هیچ کلیدی آماده نیست.'); if (names.length) out.push('مدل‌های در دسترس: ' + names.slice(0, 30).join(', '));
+  out.push('جست‌وجوی وب: ' + (env.SEARCH_KEY ? 'کامل' : 'محدود به ویکی‌پدیا و تیتر خبرها (SEARCH_KEY تنظیم نشده)'));
+  return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 export default {
@@ -44,7 +98,7 @@ export default {
     const no = (code, error) => new Response(JSON.stringify({ error }), { status: code, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'GET') return tooMany(ip) ? no(429, 'rate') : status(env);
     if (!ok) return no(403, 'origin'); if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors }); if (req.method !== 'POST') return no(405, 'method');
-    if (!env.AI_KEY || !env.AI_URL || !env.AI_MODEL) return no(500, 'config');
+    if (!keys(env).length) return no(500, 'config');
     if (tooMany(ip) || (env.LIMIT && !(await env.LIMIT.limit({ key: ip })).success)) return no(429, 'rate');
     let b; try { const t = await req.text(); if (t.length > 2200000) return no(413, 'size'); b = JSON.parse(t); } catch (e) { return no(400, 'json'); }
     const msgs = clean(b && b.messages), end = msgs[msgs.length - 1]; if (!end || end.role !== 'user') return no(400, 'messages');
@@ -61,7 +115,7 @@ export default {
           }
           const sys = RULES + `\nتاریخ امروز: ${new Date().toISOString().slice(0, 10)}.` + (facts ? `\n\nداده‌ی سایت درباره‌ی گوشی‌ها:\n"""\n${facts}\n"""` : '') + (found.length ? `\n\nنتیجه‌ی جست‌وجو:\n"""\n${found.map((s, i) => `[${i + 1}] ${s.title}${s.date ? ' (' + s.date + ')' : ''}\n${s.url}\n${s.body}`).join('\n\n')}\n"""` : '');
           const r = await model(env, { stream: true, max_tokens: 4000, messages: [{ role: 'system', content: sys }, ...msgs] }, stop.signal);
-          if (!r.ok) { console.log('upstream', r.status); say({ error: r.status === 429 ? 'rate' : Array.isArray(end.content) && r.status < 500 && r.status !== 401 ? 'image' : 'upstream' }); return; }   // متن خطای سرویس به کاربر نمی‌رسد
+          if (!r.ok) { console.log('upstream', r.status); say({ error: [402, 429].includes(r.status) ? 'rate' : Array.isArray(end.content) && r.status < 500 && r.status !== 401 ? 'image' : 'upstream' }); return; }   // متن خطای سرویس به کاربر نمی‌رسد
           const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; c.enqueue(value); }
         } catch (e) { if (!stop.signal.aborted) { console.log('fail', e.name); try { say({ error: 'upstream' }); } catch (x) {} } }
         finally { try { c.close(); } catch (e) {} }

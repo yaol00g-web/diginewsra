@@ -4,9 +4,9 @@ compatibility_date = "2026-01-01"
 
 [vars]
 AI_URL = ""      # آدرس پایه‌ی سرویس هوش مصنوعی، مثل https://.../v1
-AI_MODEL = ""    # نام مدل
+AI_MODEL = ""    # نام مدل؛ خالی یعنی انتخاب خودکار
 ORIGINS = "https://yaol00g-web.github.io"
 
 # کلیدها اینجا نوشته نمی‌شوند:
-#   npx wrangler secret put AI_KEY
+#   npx wrangler secret put AI_KEYS     (هر کلید در یک خط)
 #   npx wrangler secret put SEARCH_KEY
