@@ -149,7 +149,7 @@ function rest(L, CL) {
   $('#latest').innerHTML = L.slice(0, 10).map((n, i) => card(n, SIZES[i], i)).join('') || '<p class="none">هنوز خبری منتشر نشده.</p>';
   const T = {}; L.forEach(n => { if (n.folder && n.folder !== 'خبر') T[n.folder] = (T[n.folder] || 0) + 1; });
   const tp = Object.entries(T).sort((x, y) => y[1] - x[1]).slice(0, 12); $('#topw').hidden = !tp.length;
-  $('#tops').innerHTML = tp.map(t => `<button data-q="${esc(t[0])}" style="--n:${Math.min(8, t[1])}">${esc(t[0])}<small>${fa(t[1])}</small></button>`).join('');
+  $('#tops').innerHTML = tp.map(t => `<button data-q="${esc(t[0])}">${esc(t[0])}<small>${fa(t[1])}</small></button>`).join('');
   more(); reveal($('#home')); hue();
 }
 function more() { const l = live().sort(newest).slice(10); $('#rows').innerHTML = l.slice(0, lim).map(row).join(''); $('#rows').hidden = !l.length; $('#lm').innerHTML = l.length > lim ? `<button class="cta"><b>${fa(l.length - lim)} خبر دیگر</b><i>${TRI}</i></button>` : ''; reveal($('#rows')); }
@@ -227,7 +227,7 @@ function category(k) {
   const fs = Object.entries(F).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const draw = () => {
     const l = z.dir ? all.filter(n => n.folder === z.dir) : all;
-    P.innerHTML = `<section class="band catv" style="--c:${colOf(k)};padding-top:clamp(110px,18vh,170px)">${badge(k, 'wm')}<div class="bh"><h1><span class="m"><span>${esc(c.label)}</span></span></h1><span class="eye">${fa(l.length)} خبر</span></div>${fs.length > 1 ? `<div class="yrs" role="group" aria-label="موضوع"><button data-f="" aria-pressed="${!z.dir}">همه</button>${fs.map(f => `<button data-f="${esc(f[0])}" aria-pressed="${z.dir === f[0]}">${esc(f[0])}</button>`).join('')}</div>` : ''}<div class="news">${l.slice(0, z.lim).map((n, i) => card(n, i ? SIZES[(i - 1) % 10] : 'xl', i)).join('')}</div>${l.length > z.lim ? `<div class="moreb"><button class="cta" data-m><b>${fa(l.length - z.lim)} خبر دیگر</b></button></div>` : ''}</section>`;
+    P.innerHTML = `<section class="band catv pg" style="--c:${colOf(k)}">${badge(k, 'wm')}<div class="bh"><h1><span class="m"><span>${esc(c.label)}</span></span></h1><span class="eye">${fa(l.length)} خبر</span></div>${fs.length > 1 ? `<div class="yrs" role="group" aria-label="موضوع"><button data-f="" aria-pressed="${!z.dir}">همه</button>${fs.map(f => `<button data-f="${esc(f[0])}" aria-pressed="${z.dir === f[0]}">${esc(f[0])}</button>`).join('')}</div>` : ''}<div class="news">${l.slice(0, z.lim).map((n, i) => card(n, i ? SIZES[(i - 1) % 10] : 'xl', i)).join('')}</div>${l.length > z.lim ? `<div class="moreb"><button class="cta" data-m><b>${fa(l.length - z.lim)} خبر دیگر</b></button></div>` : ''}</section>`;
     P.onclick = e => { const f = e.target.closest('[data-f]'); if (f) { z.dir = f.dataset.f; z.lim = 10; draw(); $(`#page [data-f="${CSS.escape(z.dir)}"]`).focus({ preventScroll: true }); } else if (e.target.closest('[data-m]')) { const y = P.scrollTop; z.lim += 12; draw(); P.scrollTop = y; } };
     reveal(P);
   };
@@ -240,7 +240,7 @@ function prose(t) {
 }
 /* ابزار مطالعه؛ انتخاب کاربر برای خبرهای بعدی می‌ماند */
 const FS = [17, 19, 21, 24, 27], PAPER = [['dark', 'تیره', '#0b0d2b'], ['soft', 'آبی ملایم', '#e6eaff'], ['light', 'روشن', '#ffffff']], RD = { s: 1, p: 'dark', ...store.get('dgn_read', {}) };
-const tools = n => { const w = [n.title, n.summary, n.extra].join(' ').split(/\s+/).length, m = Math.round(w / 180); return `<div class="rtool"><span>${m < 1 ? 'کمتر از یک دقیقه' : fa(m) + ' دقیقه'} مطالعه</span><div role="group" aria-label="اندازه‌ی متن"><button data-fs="-1" aria-label="متن کوچک‌تر" style="font-size:15px">الف−</button><button data-fs="1" aria-label="متن بزرگ‌تر" style="font-size:20px">الف+</button></div><div class="pp" role="group" aria-label="رنگ صفحه">${PAPER.map(p => `<button data-pp="${p[0]}" aria-label="زمینه‌ی ${p[1]}" title="${p[1]}" style="--p:${p[2]}"><i></i></button>`).join('')}</div></div>`; };
+const tools = n => { const w = [n.title, n.summary, n.extra].join(' ').split(/\s+/).length, m = Math.round(w / 180); return `<div class="rtool"><span>${m < 1 ? 'کمتر از یک دقیقه' : fa(m) + ' دقیقه'} مطالعه</span><div role="group" aria-label="اندازه‌ی متن"><button data-fs="-1" aria-label="متن کوچک‌تر">الف−</button><button data-fs="1" aria-label="متن بزرگ‌تر">الف+</button></div><div class="pp" role="group" aria-label="رنگ صفحه">${PAPER.map(p => `<button data-pp="${p[0]}" aria-label="زمینه‌ی ${p[1]}" title="${p[1]}" style="--p:${p[2]}"><i></i></button>`).join('')}</div></div>`; };
 function reading() {
   if (!FS[RD.s]) RD.s = 1; if (!PAPER.some(p => p[0] === RD.p)) RD.p = 'dark';
   P.dataset.p = RD.p; P.style.setProperty('--fs', FS[RD.s] + 'px');
@@ -262,7 +262,7 @@ function article(n) {
   ${rel.length ? `<section class="sect"><h2>خبرهای مرتبط</h2><div class="news">${rel.map((x, i) => card(x, '', i)).join('')}</div></section>` : ''}<section class="sect" id="cbox"><div>${form(n)}</div></section>`;
   comments(n); reading(); reveal(P);
 }
-const form = n => `<${n ? 'h2' : 'h1'}>${n ? 'نظر درباره‌ی این خبر' : 'نظرات و گفت‌وگوها'}</${n ? 'h2' : 'h1'}><form class="cf" id="cf"><div><label for="cn">نام شما</label><input id="cn" maxlength="40" required autocomplete="nickname"></div><div><label for="ct">نظر یا پرسش</label><textarea id="ct" maxlength="1000" required></textarea></div><div><button class="cta"><b>ارسال نظر</b><i>${TRI}</i></button> <p class="msg" style="margin-top:10px">${C.shared() ? 'برای همه نمایش داده می‌شود' : 'فعلاً فقط در همین مرورگر ذخیره می‌شود'}</p></div></form><div id="cl"></div>`;
+const form = n => `<${n ? 'h2' : 'h1'}>${n ? 'نظر درباره‌ی این خبر' : 'نظرات و گفت‌وگوها'}</${n ? 'h2' : 'h1'}><form class="cf" id="cf"><div><label for="cn">نام شما</label><input id="cn" maxlength="40" required autocomplete="nickname"></div><div><label for="ct">نظر یا پرسش</label><textarea id="ct" maxlength="1000" required></textarea></div><div><button class="cta"><b>ارسال نظر</b><i>${TRI}</i></button> <p class="msg">${C.shared() ? 'برای همه نمایش داده می‌شود' : 'فعلاً فقط در همین مرورگر ذخیره می‌شود'}</p></div></form><div id="cl"></div>`;
 const drafts = {}; let opened = '';
 function comments(n) {
   const cl = $('#cl'); $('#cn').value = store.get('dgn_name', '');
@@ -287,7 +287,7 @@ function comments(n) {
 const hits = s => { const w = norm(s).split(/\s+/).filter(Boolean); return live().filter(n => { const t = norm([n.title, n.summary, n.folder, catOf(n.cat).label, (n.specs || []).join(' ')].join(' ')); return w.every(x => t.includes(x)); }).sort(newest); };
 function search() {
   const s = memo.q || '', l = s && memo.topic === s ? live().filter(n => n.folder === s).sort(newest) : hits(s);
-  P.innerHTML = `<section class="band" style="padding-top:clamp(110px,18vh,170px)"><div class="bh"><h1 style="font-size:clamp(28px,4vw,58px)">${s.trim() ? `«${esc(s)}»` : 'همه‌ی خبرها'}</h1><span class="eye">${fa(l.length)} نتیجه</span></div><div class="news">${l.slice(0, 40).map((n, i) => card(n, '', i)).join('') || '<p class="none">چیزی پیدا نشد. واژه‌ی کوتاه‌تری را امتحان کن.</p>'}</div></section>`; reveal(P);
+  P.innerHTML = `<section class="band pg"><div class="bh"><h1>${s.trim() ? `«${esc(s)}»` : 'همه‌ی خبرها'}</h1><span class="eye">${fa(l.length)} نتیجه</span></div><div class="news">${l.slice(0, 40).map((n, i) => card(n, '', i)).join('') || '<p class="none">چیزی پیدا نشد. واژه‌ی کوتاه‌تری را امتحان کن.</p>'}</div></section>`; reveal(P);
 }
 /* نوار جست‌وجو: نتیجه‌ها همان لحظه زیر نوار */
 const Q = $('#q'), SB = $('#sb'); let qt = 0;
@@ -312,7 +312,7 @@ function render([p, h, x]) {
   document.title = p === 'news' ? `${x.title} | ${SITE.siteName}` : p === 'cat' ? `${catOf(x).label} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
   $('#tl').innerHTML = p === 'home' ? `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>` : `<button class="lnk" data-back>${TRIR}${depth || p !== 'news' ? 'بازگشت' : 'صفحه‌ی اصلی'}</button>`;
   if (p === 'home') { if (!same) P.innerHTML = ''; if (x === 'lost') toast('این خبر پیدا نشد'); }
-  else if (p === 'news') article(x); else if (p === 'cat') category(x); else if (p === 'search') search(); else { P.innerHTML = `<section class="sect" style="padding-top:120px"><div>${form()}</div></section>`; comments(); }
+  else if (p === 'news') article(x); else if (p === 'cat') category(x); else if (p === 'search') search(); else { P.innerHTML = `<section class="sect pg"><div>${form()}</div></section>`; comments(); }
   const id = p === 'home' ? 'home' : 'pv'; if (!same) { $$('.view').forEach(v => v.classList.remove('on')); void $('#win').offsetWidth; $('#' + id).classList.add('on'); }
   if (p !== 'home') { P.scrollTop = p !== 'news' && memo[h] && memo[h].y || 0; if (p !== 'search') P.focus({ preventScroll: true }); }
   if (p === 'home') auto(); else clearTimeout(timer); $('#fab').classList.remove('off'); solid();
