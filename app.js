@@ -305,7 +305,7 @@ const go = h => { if (h !== 'home' && parse()[1] === h) return; location.hash = 
 let key = null, depth = 0, swapT = 0, curT = 0, cmpOn = '';
 const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false); return n ? ['news', h, n] : h.startsWith('c-') && CATS.some(c => c.key === h.slice(2)) ? ['cat', h, h.slice(2)] : /^(search|comments|compare|ai)$/.test(h) ? [h, h] : ['home', 'home', h.startsWith('n-') ? 'lost' : '']; };
 /* مقایسه‌گر و هوش مصنوعی روی همه‌چیز باز می‌شوند */
-const OVER = { compare: ['compare.html', 'مقایسه‌گر گوشی', '#3a1f6e'], ai: ['ai.html', 'DIGINEWSRA AI', '#0c0f17'] }, over = p => OVER[p] ? p : '';
+const OVER = { compare: ['compare.html', 'مقایسه‌گر گوشی', '#3a1f6e'], ai: ['ai.html', 'DIGINEWSRA AI', '#1a0a26'] }, over = p => OVER[p] ? p : '';
 function render([p, h, x]) {
   if (over(p)) return overlay(p); overlay('');
   if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
