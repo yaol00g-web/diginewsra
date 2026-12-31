@@ -7,4 +7,6 @@ AI_URL = ""      # آدرس پایه‌ی سرویس هوش مصنوعی، مث�
 AI_MODEL = ""    # نام مدل
 ORIGINS = "https://yaol00g-web.github.io"
 
-# کلید اینجا نوشته نمی‌شود:  npx wrangler secret put AI_KEY
+# کلیدها اینجا نوشته نمی‌شوند:
+#   npx wrangler secret put AI_KEY
+#   npx wrangler secret put SEARCH_KEY
