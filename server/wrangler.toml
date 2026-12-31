@@ -1,0 +1,10 @@
+name = "diginewsra-ai"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+AI_URL = ""      # آدرس پایه‌ی سرویس هوش مصنوعی، مثل https://.../v1
+AI_MODEL = ""    # نام مدل
+ORIGINS = "https://yaol00g-web.github.io"
+
+# کلید اینجا نوشته نمی‌شود:  npx wrangler secret put AI_KEY

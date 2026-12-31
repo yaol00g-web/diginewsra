@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>DIGINEWSRA AI | دستیار گوشی</title>
+<meta name="description" content="هر سؤالی درباره‌ی گوشی داری بپرس: مشخصات، مقایسه، قیمت، دوربین و باتری.">
+<meta name="theme-color" content="#1c0b26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23241238'/%3E%3Ccircle cx='13' cy='19' r='7' fill='none' stroke='%23f0184c' stroke-width='4'/%3E%3Ccircle cx='23' cy='9' r='4' fill='%232cc5f7'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/estedad-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Estedad;font-weight:100 900;font-display:swap;src:url(fonts/estedad-latin-wght-normal.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+D7,U+2013-2026,U+2190-2193}
+@font-face{font-family:Estedad;font-weight:100 900;font-display:swap;src:url(fonts/estedad-arabic-wght-normal.woff2) format("woff2");unicode-range:U+600-6FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+/* توکن‌ها: همان مقیاس صفحه‌ی خبر (فاصله ۸، نوشته ×۱٫۲۵)، با رنگ صحنه‌ی «آکواریوم» */
+:root{color-scheme:dark;--ease:cubic-bezier(.76,0,.18,1);--out:cubic-bezier(.16,1,.3,1);
+ --surface-base:#170b2a;--surface-glass:rgba(34,16,54,.62);--surface-bubble:rgba(30,14,48,.82);--surface-tint:rgba(255,255,255,.1);
+ --text-strong:#fff;--text-body:#f1e8fb;--text-muted:#cfbfe4;
+ --border-soft:rgba(255,255,255,.16);--border-strong:rgba(255,255,255,.5);
+ --accent:#d9144a;--hot:#f0184c;--violet:#a02cf0;--cyan:#2cc5f7;--orange:#f4602a;--yellow:#f8d20a;
+ --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;--s8:64px;--s10:80px;--s12:96px;
+ --t-xs:14px;--t-sm:16px;--t-md:20px;--t-lg:25px;--t-xl:31px;
+ --r-md:16px;--r-lg:24px;--r-full:999px;
+ --e2:0 2px 4px rgba(8,2,16,.24),0 16px 32px -8px rgba(8,2,16,.44);--e3:0 4px 8px rgba(8,2,16,.24),0 40px 72px -16px rgba(8,2,16,.7);
+ --d2:320ms;--gut:64px;--gap:24px}
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%;overflow:hidden}
+body{font:400 var(--t-sm)/1.7 Estedad,Tahoma,sans-serif;color:var(--text-strong)}
+button,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+body{background:radial-gradient(70% 60% at 0 0,#3b1238,transparent),radial-gradient(60% 70% at 100% 100%,#0d0424,transparent),#1a0a26}
+#win{position:fixed;overflow:hidden;isolation:isolate;inset:var(--s3) var(--s4);border-radius:var(--r-lg);background:radial-gradient(62% 80% at 88% 0,#5a3049,transparent 72%),radial-gradient(60% 70% at 20% 100%,#1b1c4c,transparent 70%),#22123a;box-shadow:var(--e3)}
+#win::after{content:"";position:absolute;inset:0;z-index:40;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.deco{position:fixed;z-index:-1;border-radius:50%;pointer-events:none}.d1{width:120px;height:120px;border:32px solid var(--hot);left:-48px;top:-56px;box-sizing:content-box}.d2{width:24px;height:24px;background:var(--yellow);right:4px;top:4px}
+
+/* نوار بالا */
+#top{position:absolute;inset-inline:0;top:0;align-items:center;display:grid;grid-template-columns:1fr auto;padding:var(--s2) var(--gut);z-index:22}
+.logo{direction:ltr;justify-self:start;text-align:left;font:900 var(--t-md)/24px Estedad,Tahoma,sans-serif}.logo small{display:block;font:500 var(--t-xs)/16px Estedad,Tahoma,sans-serif;letter-spacing:.42em;color:var(--text-muted);text-align:right}
+#top nav{display:flex;gap:var(--s3)}#top .lnk{display:inline-flex;align-items:center;min-height:48px;font-weight:600;font-size:var(--t-sm);color:#fff;text-decoration:none;transition:color .3s}#top .lnk:hover{color:#ffb3c8}
+
+/* صحنه: حلقه‌ها، حروف غول‌آسا، ماهی و حباب‌ها روی لایه‌های جدا */
+#stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .7s,transform 1s var(--out)}
+#art{position:absolute;left:39%;top:45%;width:min(1080px,66vw,118vh);aspect-ratio:1.72;transform:translate(-50%,-50%);transition:transform 1s var(--out)}
+#art>*{position:absolute}
+.ring{border-radius:50%;aspect-ratio:1;border-style:solid;box-shadow:0 24px 48px -16px rgba(8,2,16,.5)}
+.r1{width:21%;left:1%;top:47%;border-width:clamp(18px,3.3vw,46px);border-color:var(--hot)}
+.r2{width:17%;left:55%;top:6%;border-width:clamp(12px,1.9vw,28px);border-color:var(--violet)}
+.dot{width:8.4%;aspect-ratio:1;left:3%;top:14%;border-radius:50%;background:var(--cyan);box-shadow:0 16px 40px -8px rgba(44,197,247,.5)}
+.big{left:7%;top:50%;transform:translateY(-50%);direction:ltr;font:900 clamp(150px,min(29vw,52vh),470px)/.8 Estedad,sans-serif;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 18%,#f7d4fb 60%,#eaa8f5 86%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.06em .04em .1em}
+.nm{left:44%;top:7%;display:flex;direction:ltr;gap:clamp(6px,.95vw,14px);font:500 clamp(12px,1.05vw,15px)/1 Estedad,sans-serif;color:var(--text-body)}
+#fish{left:20%;top:-8%;width:88%;height:126%}
+#bub{position:absolute;inset:0}#bub i{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);animation:up linear infinite;opacity:0}
+@keyframes up{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:.8}50%{transform:translate3d(18px,-56vh,0)}92%{opacity:.7}100%{transform:translate3d(-10px,-112vh,0);opacity:0}}
+.shown #art{animation:none}.enter .big{animation:rise .9s var(--out) both}.enter .r1{animation:pop .8s .25s var(--out) both}.enter .r2{animation:pop .8s .35s var(--out) both}.enter .dot{animation:pop .8s .45s var(--out) both}.enter #fish{animation:swim 1.3s .2s var(--out) both}
+@keyframes rise{from{opacity:0;transform:translateY(-30%)}}@keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes swim{from{opacity:0;transform:translateX(-22%) scale(.86)}}
+
+/* شیشه‌ی مایع: لبه‌ی شکست نور (ai.js) + بازتاب دور لبه؛ مرورگری که ندارد شیشه‌ی مات می‌بیند */
+.glass{position:relative;isolation:isolate;background:var(--surface-glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--e3),inset 0 0 0 1px rgba(255,255,255,.12),inset 1px 2px 1px -1px rgba(255,255,255,.8),inset -1px -2px 1px -1px rgba(255,255,255,.4),inset 0 -12px 24px -12px rgba(255,170,230,.22),inset 0 12px 24px -16px rgba(255,255,255,.4)}
+
+/* سؤال‌های آماده با خط کنار، مثل شماره‌ی اسلاید */
+#asks{position:absolute;inset-inline-start:var(--gut);top:46%;transform:translateY(-50%);z-index:5;display:grid;width:224px;padding-inline-start:var(--s2);border-inline-start:4px solid var(--hot);border-radius:2px;transition:opacity .4s,visibility .4s}
+#asks button{display:flex;gap:12px;align-items:center;min-height:56px;text-align:start;font:600 var(--t-sm)/24px Estedad,Tahoma,sans-serif;color:var(--text-body);transition:transform var(--d2) var(--out),color var(--d2);text-shadow:0 1px 12px #22123a}#asks small{font:700 var(--t-xs)/24px Estedad,Tahoma,sans-serif;color:var(--text-muted)}
+@media(hover:hover){#asks button:hover{transform:translateX(-8px);color:#fff}}
+
+/* کادر توضیح: ۵ ثانیه */
+#tip{position:absolute;z-index:12;inset-inline-end:var(--gut);bottom:136px;width:336px;padding:var(--s3);border-radius:var(--r-lg);transition:opacity .45s,transform .6s var(--out),visibility .45s}
+#tip:not(.on){opacity:0;visibility:hidden;transform:translateY(24px) scale(.94)}
+#tip h2{font:800 var(--t-sm)/32px Estedad,Tahoma,sans-serif;display:flex;align-items:center;gap:var(--s1);letter-spacing:0}#tip h2 b{background:#c8410d;padding:0 10px;direction:ltr}
+#tip p{font:500 var(--t-sm)/32px Estedad,Tahoma,sans-serif;color:var(--text-body);margin-top:var(--s1)}
+#tip .x{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;color:var(--text-body)}#tip .x:hover{background:var(--surface-tint)}
+#tip::after{content:"";position:absolute;bottom:0;inset-inline:var(--s3);height:4px;border-radius:4px;background:var(--hot);transform-origin:right;transform:scaleX(0)}
+#tip.on::after{animation:left 5s linear both}#tip:is(:hover,:focus-within)::after{animation-play-state:paused}@keyframes left{from{transform:none}to{transform:scaleX(0)}}
+
+/* گفت‌وگو */
+#log{position:absolute;z-index:6;inset:80px 0 0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a63b8 transparent;padding:var(--s2) var(--gut) 152px;opacity:0;visibility:hidden;transition:opacity .5s .2s;-webkit-mask:linear-gradient(180deg,transparent,#000 24px,#000 calc(100% - 40px),transparent);mask:linear-gradient(180deg,transparent,#000 24px,#000 calc(100% - 40px),transparent)}
+.chat #log{opacity:1;visibility:visible}
+.msg{width:min(720px,58%);display:flex;gap:var(--s2);margin-bottom:var(--s3);animation:msg .55s var(--out) both}@keyframes msg{from{opacity:0;transform:translateY(24px)}}
+.msg .bx{padding:var(--s2) var(--s3);border-radius:var(--r-lg);font:400 var(--t-sm)/32px Estedad,Tahoma,sans-serif;color:var(--text-body);overflow-wrap:anywhere;min-width:0}
+.me{justify-content:flex-end}.me .bx{background:var(--accent);color:#fff;font-weight:600;border-end-end-radius:8px;box-shadow:var(--e2);white-space:pre-wrap;max-width:88%}
+.ai .bx{flex:0 1 auto;background:var(--surface-bubble);border-start-start-radius:8px;box-shadow:var(--e2),inset 0 0 0 1px var(--border-soft),inset 0 1px 0 rgba(255,255,255,.3)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;border:9px solid var(--hot);position:relative;margin-top:12px}.av::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cyan);right:-12px;top:-12px}
+.bx p+p,.bx p+ul,.bx ul+p,.bx .tb,.bx .go{margin-top:12px}.bx ul{padding-inline-start:20px;margin:0}.bx li::marker{color:#ff7d9d}.bx b{color:#fff;font-weight:700}
+.go:empty{display:none}.tb{overflow-x:auto;border-radius:var(--r-md);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--border-soft)}.tb table{width:100%;border-collapse:collapse;font:500 var(--t-xs)/24px Estedad,Tahoma,sans-serif}.tb :is(th,td){padding:12px var(--s2);text-align:start;vertical-align:top;border-top:1px solid var(--border-soft)}.tb tr:first-child>*{border-top:0}.tb thead th{font-weight:800;color:#fff;font-size:var(--t-sm);unicode-bidi:plaintext}.tb tbody th{color:var(--text-muted);font-weight:600;white-space:nowrap}.tb .w{color:#fff;font-weight:700}.tb .w::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-inline-start:8px}
+.go{display:flex;flex-wrap:wrap;gap:var(--s1)}.go :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s2);border-radius:var(--r-full);box-shadow:inset 0 0 0 1px var(--border-strong);color:#fff;font:600 var(--t-xs)/24px Estedad,Tahoma,sans-serif;text-decoration:none;transition:background var(--d2),color var(--d2)}.go :is(a,button):hover{background:#fff;color:#2a1240}
+.src{font:500 var(--t-xs)/24px Estedad,Tahoma,sans-serif;color:var(--text-muted);margin-top:var(--s1)}
+.wait{display:flex;gap:var(--s1);align-items:center;height:32px}.wait i{width:12px;height:12px;border-radius:50%;border:2px solid #ffc1d0;animation:bl 1.1s ease-in-out infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}@keyframes bl{50%{transform:translateY(-8px)}}
+
+/* جای نوشتن */
+#ask{position:absolute;z-index:14;bottom:var(--s3);left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 2*var(--gut)));border-radius:36px;display:flex;align-items:flex-end;gap:var(--s1);padding:var(--s1);transition:width .6s var(--out)}
+#ask textarea{flex:1;height:56px;max-height:152px;resize:none;border:0;outline:0;background:none;color:#fff;font:500 var(--t-sm)/24px Estedad,Tahoma,sans-serif;padding:16px var(--s2)}#ask textarea::placeholder{color:#dccdee;opacity:1}
+#ask:focus-within{outline:2px solid #fff;outline-offset:2px}
+#send{flex:none;width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:var(--e2);transition:transform var(--d2) var(--out),background var(--d2)}#send svg{width:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#send .sq{display:none}.busy #send .up{display:none}.busy #send .sq{display:block;fill:#fff}
+@media(hover:hover){#send:hover{transform:scale(1.06);background:#b80f3d}}#send:active{transform:scale(.94)}
+
+/* وقتی گفت‌وگو شروع شد: صحنه به چپ می‌رود و کوچک می‌شود */
+.chat #asks{opacity:0;visibility:hidden}.chat #art{transform:translate(-72%,-50%) scale(.72)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:1180px){:root{--gut:40px}#asks{width:200px}.msg{width:min(720px,72%)}.chat #stage{opacity:.5}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){
+ #win{inset:0;border-radius:0}.deco{display:none}
+ #art{left:50%;top:34%;width:min(108vw,920px)}.big{font-size:clamp(150px,46vw,390px)}#win:has(#tip.on) #asks{opacity:0;visibility:hidden}
+ #asks{inset-inline:var(--gut);top:auto;bottom:120px;transform:none;width:auto}#asks button{min-height:52px}
+ #tip{inset-inline:var(--gut);width:auto;bottom:112px}
+ .msg{width:min(720px,100%)}.chat #art{transform:translate(-50%,-50%)}.chat #stage{opacity:.22}#log{padding-bottom:136px}
+}
+@media(max-width:760px){:root{--gut:16px}#top nav{gap:var(--s2)}#top .lnk{font-size:var(--t-xs)}.logo{font-size:var(--t-sm)}.logo small{line-height:14px}.msg{gap:var(--s1)}.av{width:32px;height:32px;border-width:7px}.msg .bx{padding:12px var(--s2)}.msg.ai{flex-direction:column}.msg.ai .av{margin:8px 0 0}.msg.ai .bx{width:100%}.tb,.tb :is(table,thead,tbody){display:block}.tb tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid var(--border-soft);padding:8px 4px}.tb thead tr{border:0}.tb :is(th,td){border:0;padding:4px 12px}.tb tbody th{grid-row:1;grid-column:1/-1}.tb tbody td{grid-row:2}.tb thead :is(td,th):first-child{display:none}#ask{bottom:var(--s2)}}
+@media(max-height:620px){#asks button{min-height:44px}#asks button:nth-child(4){display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}#tip.on::after{animation-duration:5s!important}#bub{display:none}}
+@media(prefers-reduced-transparency:reduce){.glass{background:#2b1744;-webkit-backdrop-filter:none;backdrop-filter:none!important}}
+.lite .glass{-webkit-backdrop-filter:none;backdrop-filter:none!important;background:#2b1744}.lite #bub i:nth-child(n+6){display:none}
+</style>
+</head>
+<body>
+<span class="deco d1"></span><span class="deco d2"></span>
+<div id="win">
+  <header id="top"><div class="logo">DIGINEWSRA<small>AI</small></div>
+    <nav><button class="lnk" id="new" hidden>گفت‌وگوی تازه</button><button class="lnk" id="help">راهنما</button><a class="lnk" id="back" href="index.html">برگشت</a></nav></header>
+  <div id="stage" class="enter" aria-hidden="true">
+    <div id="art"><span class="ring r1"></span><span class="ring r2"></span><div class="big">AI</div><span class="dot"></span><div class="nm" id="sp"></div><canvas id="fish"></canvas></div>
+    <div id="bub"></div>
+  </div>
+  <h1 class="sr">DIGINEWSRA AI، دستیار گوشی</h1>
+  <div id="asks" role="group" aria-label="سؤال‌های آماده"></div>
+  <aside id="tip" class="glass" aria-label="توضیح"><button class="x" aria-label="بستن توضیح">×</button><h2>درباره‌ی <b>AI</b></h2><p>توسط این AI هر سؤالی راجع به گوشی تو ذهنت داری بپرس رفیق!</p></aside>
+  <div id="log" role="log" aria-live="polite" tabindex="-1" style="outline:0"></div>
+  <form id="ask" class="glass"><label class="sr" for="t">سؤال درباره‌ی گوشی</label><textarea id="t" rows="1" maxlength="1500" placeholder="از گوشی‌ها هرچی می‌خواهی بپرس…" enterkeyhint="send"></textarea>
+    <button id="send" aria-label="فرستادن"><svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg><svg class="sq" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></form>
+</div>
+<script>
+/* آدرس واسط هوش مصنوعی (راهنما: server/README.md). کلید هرگز اینجا نوشته نمی‌شود؛ فقط آدرس واسط.
+   تا وقتی خالی است، پاسخ‌ها از بانک گوشی خود سایت می‌آید. */
+window.DGN_AI = { endpoint: '' };
+</script>
+<script src="phones.js"></script>
+<script src="ai.js"></script>
+</body>
+</html>

@@ -134,7 +134,7 @@ function build() {
   const L = live().sort(newest); SL = slider(); if (!SL.length) SL = L.slice(0, 8); at = 0;
   const CL = CATS.map(c => ({ ...c, list: L.filter(n => cats(n).includes(c.key)) })).filter(c => c.list.length);
   $('#lt').textContent = SITE.latestTitle; $$('#cur b').forEach(b => b.textContent = SITE.siteName);
-  $('#foot').innerHTML = `<div><div class="bn">${esc(SITE.siteName)}</div><p>${esc(SITE.footer)}</p><p>${fa(L.length)} خبر در ${fa(CL.length)} دسته</p></div><div><h3>دسته‌ها</h3><ul>${CL.map(c => `<li><button data-go="c-${esc(c.key)}">${esc(c.label)}</button></li>`).join('')}</ul></div><div><h3>بخش‌ها</h3><ul class="o1"><li><button data-go="compare">مقایسه گوشی</button></li><li><button data-go="comments">نظرات</button></li><li><button data-go="home">برگشت به بالا</button></li></ul></div>`;
+  $('#foot').innerHTML = `<div><div class="bn">${esc(SITE.siteName)}</div><p>${esc(SITE.footer)}</p><p>${fa(L.length)} خبر در ${fa(CL.length)} دسته</p></div><div><h3>دسته‌ها</h3><ul>${CL.map(c => `<li><button data-go="c-${esc(c.key)}">${esc(c.label)}</button></li>`).join('')}</ul></div><div><h3>بخش‌ها</h3><ul class="o1"><li><button data-go="compare">مقایسه گوشی</button></li><li><button data-go="ai">DIGINEWSRA AI</button></li><li><button data-go="comments">نظرات</button></li><li><button data-go="home">برگشت به بالا</button></li></ul></div>`;
   $('#cd').innerHTML = CL.map((c, i) => `<button class="cp" data-go="c-${esc(c.key)}" style="--c:${colOf(c.key)};--i:${i}">${badge(c.key, /samsung|vivo/.test(c.key) ? 'w' : '')}<span>${esc(c.label)}</span><small>${fa(c.list.length)}</small></button>`).join('');
   slide(0, true); clearTimeout(restT); restT = setTimeout(() => rest(L, CL), 60);
 }
@@ -205,7 +205,7 @@ const turn = d => { fi = (fi + d + HOT.length) % HOT.length; flow(); };
 $('#fn').onclick = () => turn(1); $('#fp').onclick = () => turn(-1); addEventListener('resize', () => flow());
 FL.addEventListener('pointerdown', e => { drag = e.clientX; moved = 0; });
 addEventListener('pointermove', e => { if (drag == null) return; moved = e.clientX - drag; if (Math.abs(moved) > 6) { FL.classList.add('dg'); flow(moved / FL.firstElementChild.offsetWidth); } }, { passive: true });
-const edge = () => $('#fab').style.setProperty('--fx', 24 - $('#win').clientWidth / 2 + 'px'); edge(); addEventListener('resize', edge);
+const edge = () => $('#win').style.setProperty('--fx', 24 - $('#win').clientWidth / 2 + 'px'); edge(); addEventListener('resize', edge);
 const drop = () => { if (drag == null) return; drag = null; FL.classList.remove('dg'); const w = FL.firstElementChild.offsetWidth, s = Math.round(moved / w + Math.sign(moved) * .3); if (Math.abs(moved) > 6) turn(s); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 FL.addEventListener('click', e => { const c = e.target.closest('.fc'); if (!c) return; if (Math.abs(moved) > 6) { e.preventDefault(); return; } if (+c.dataset.i !== fi) { e.preventDefault(); fi = +c.dataset.i; flow(); } });
 FL.addEventListener('dragstart', e => e.preventDefault());
@@ -299,13 +299,15 @@ Q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault()
 $('#qx').onclick = e => { e.preventDefault(); Q.value = ''; suggest(); Q.focus(); }; $('#sug').addEventListener('click', e => { if (e.target.closest('[data-all]')) results(); });
 document.addEventListener('pointerdown', e => { if (!SB.contains(e.target)) sbar(false); });
 
-/* ================= مسیرها: ‎#n-شناسه  ‎#c-دسته  ‎#search  ‎#comments  ‎#compare ================= */
+/* ================= مسیرها: ‎#n-شناسه  ‎#c-دسته  ‎#search  ‎#comments  ‎#compare  ‎#ai ================= */
 const css = b => !b ? '' : b.type === 'preset' ? PRESETS[b.value] || '' : b.type === 'color' ? b.value : b.type === 'image' && b.value ? `#3a1f6e url("${String(b.value).replace(/["\\\n]/g, '')}") center/cover` : '';
 const go = h => { if (h !== 'home' && parse()[1] === h) return; location.hash = encodeURIComponent(h); };
-let key = null, depth = 0, swapT = 0, curT = 0, cmpOn = false;
-const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false); return n ? ['news', h, n] : h.startsWith('c-') && CATS.some(c => c.key === h.slice(2)) ? ['cat', h, h.slice(2)] : /^(search|comments|compare)$/.test(h) ? [h, h] : ['home', 'home', h.startsWith('n-') ? 'lost' : '']; };
+let key = null, depth = 0, swapT = 0, curT = 0, cmpOn = '';
+const parse = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const n = h.startsWith('n-') && NEWS.find(x => x.id === h.slice(2) && x.published !== false); return n ? ['news', h, n] : h.startsWith('c-') && CATS.some(c => c.key === h.slice(2)) ? ['cat', h, h.slice(2)] : /^(search|comments|compare|ai)$/.test(h) ? [h, h] : ['home', 'home', h.startsWith('n-') ? 'lost' : '']; };
+/* مقایسه‌گر و هوش مصنوعی روی همه‌چیز باز می‌شوند */
+const OVER = { compare: ['compare.html', 'مقایسه‌گر گوشی', '#3a1f6e'], ai: ['ai.html', 'DIGINEWSRA AI', '#1a0a26'] }, over = p => OVER[p] ? p : '';
 function render([p, h, x]) {
-  if (p === 'compare') return compare(true); compare(false);
+  if (over(p)) return overlay(p); overlay('');
   if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
   const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') { if (!built) build(); hue(); } off && off(); off = null; opened = ''; P.onclick = null; delete P.dataset.p;
   $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
@@ -318,15 +320,14 @@ function render([p, h, x]) {
   if (p === 'home') auto(); else clearTimeout(timer); $('#fab').classList.remove('off'); solid();
 }
 function route(first) {
-  const r = parse(); if (!first && r[1] === key && !cmpOn && r[0] !== 'compare') return;
+  const r = parse(); if (!first && r[1] === key && !cmpOn && !over(r[0])) return;
   if (first || calm) return render(r);
   /* پرده‌ی سرخ؛ اگر وسط راه مسیر عوض شود، مقصد تازه نشان داده می‌شود */
-  const c = $('#cur'); if (!c.classList.contains('go')) { const wide = r[0] === 'compare' || cmpOn; (wide ? document.body : $('#win')).append(c); c.style.position = wide ? 'fixed' : ''; c.style.zIndex = wide ? 80 : ''; c.classList.add('go'); clearTimeout(swapT); clearTimeout(curT); swapT = setTimeout(() => { swapT = 0; render(parse()); }, 610); curT = setTimeout(() => { c.classList.remove('go'); const q = parse(); if (q[1] !== key && q[0] !== 'compare' || (q[0] === 'compare') !== cmpOn) route(); }, 1320); }
+  const c = $('#cur'); if (!c.classList.contains('go')) { const wide = over(r[0]) || cmpOn; (wide ? document.body : $('#win')).append(c); c.style.position = wide ? 'fixed' : ''; c.style.zIndex = wide ? 80 : ''; c.classList.add('go'); clearTimeout(swapT); clearTimeout(curT); swapT = setTimeout(() => { swapT = 0; render(parse()); }, 610); curT = setTimeout(() => { c.classList.remove('go'); const q = parse(); if (q[1] !== key && !over(q[0]) || over(q[0]) !== cmpOn) route(); }, 1320); }
 }
-function compare(on) {
-  if (on === cmpOn) return; cmpOn = on; let f = $('#cmp');
-  if (on) { clearTimeout(timer); f = document.createElement('iframe'); f.id = 'cmp'; f.title = 'مقایسه‌گر گوشی'; f.src = 'compare.html'; f.className = 'on'; f.allow = 'clipboard-write'; document.body.append(f); $('#win').inert = true; if (!key) { document.body.classList.add('home'); if (!built) build(); page = 'home'; key = 'home'; $('#home').classList.add('on'); $('#tl').innerHTML = `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>`; } }
-  else if (f) { f.remove(); $('#win').inert = false; key = null; }
+function overlay(on) {
+  if (on === cmpOn) return; let f = $('#cmp'); if (cmpOn && f) { f.remove(); $('#win').inert = false; key = on ? key : null; } cmpOn = on;
+  if (on) { clearTimeout(timer); f = document.createElement('iframe'); f.id = 'cmp'; f.title = OVER[on][1]; f.style.background = OVER[on][2]; f.src = OVER[on][0]; f.className = 'on'; f.allow = 'clipboard-write'; document.body.append(f); $('#win').inert = true; if (!key) { document.body.classList.add('home'); if (!built) build(); page = 'home'; key = 'home'; $('#home').classList.add('on'); $('#tl').innerHTML = `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>`; } }
 }
 const back = () => { if (depth > 0) { depth -= 2; history.back(); } else location.hash = 'home'; };
 addEventListener('hashchange', () => { depth++; sbar(false); if (location.hash !== '#search') { Q.value = ''; $('#qx').hidden = true; } route(); });

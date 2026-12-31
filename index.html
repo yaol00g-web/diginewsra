@@ -266,6 +266,17 @@ body{background:radial-gradient(90% 70% at 50% 0,#4436c8,#262a94 55%,#15175c)}
 #fab>.pl{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface-overlay);border:1px solid var(--border-strong);box-shadow:var(--e3)}
 @media(hover:hover){#fab:hover .o svg{transform:rotateY(180deg);transition:transform .6s var(--out)}#fab:hover>.pl{border-color:#fff}}
 
+/* دکمه‌ی DIGINEWSRA AI: همان دکمه‌ی شناور، یک پله بالاتر؛ وضعیتش را از #fab می‌گیرد */
+#aib{position:absolute;z-index:var(--z-float);bottom:100px;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:var(--s8);border-radius:var(--r-full);padding:4px;isolation:isolate;transition:transform .7s var(--out) .05s,opacity var(--d2);animation:fabin 1s var(--out) 1.25s both}
+#aib>.pl{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#22123a;border:1px solid var(--border-strong);box-shadow:var(--e3);transition:border-color var(--d2)}
+#aib .o{position:relative;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#7b3a6b,#2a1444 62%,#180a2e);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;overflow:hidden}
+#aib svg{width:40px;height:40px;overflow:visible}#aib .tl{transform-origin:18px 21px;animation:wag 1.6s ease-in-out 8}@keyframes wag{50%{transform:rotate(9deg) scaleY(.9)}}
+#aib b{font:800 var(--t-sm)/24px Estedad,Tahoma,sans-serif;direction:ltr;white-space:nowrap;max-width:200px;padding-inline:var(--s3) var(--s2);overflow:hidden;transition:max-width .6s var(--out),padding .6s var(--out),opacity var(--d2)}
+#fab.min+#aib{transform:translateX(var(--fx,-50%))}#fab.off+#aib{transform:translate(-50%,200px);opacity:0;pointer-events:none}
+#fab.min+#aib b{max-width:0;padding-inline:0;opacity:0}#fab.min+#aib:is(:hover,:focus-visible) b{max-width:200px;padding-inline:var(--s3) var(--s2);opacity:1}
+@media(hover:hover){#aib:hover>.pl{border-color:#fff}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){#aib{bottom:88px}#aib b{max-width:0;padding-inline:0;opacity:0}}
+
 /* ---------- ۵. صفحه‌ی خبر ---------- */
 #rd{position:absolute;z-index:var(--z-progress);top:0;inset-inline:0;height:4px;background:linear-gradient(270deg,#a57bff,#7f95ff,#4fb0ff);transform:scaleX(0);transform-origin:right;pointer-events:none}
 /* رنگ کاغذ فقط توکن‌ها را عوض می‌کند */
@@ -366,7 +377,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}.rv{opacity:1!important;transform:none!important}}
 /* دستگاه کند: همان ظاهر، بدون حرکت‌های سنگین (app.js خودش تشخیص می‌دهد) */
 .lite{--e1:none;--e2:0 2px 8px rgba(5,6,32,.3);--e3:0 4px 16px rgba(5,6,32,.3)}
-.lite .mq div,.lite .duo i,.lite #fab .o,.lite #fab .o::after,.lite #sb .rim::before,.lite #hero .shot img{animation:none!important}
+.lite .mq div,.lite .duo i,.lite #aib .tl,.lite #fab .o,.lite #fab .o::after,.lite #sb .rim::before,.lite #hero .shot img{animation:none!important}
 .lite .duo i{transform:translate(-104%,-50%) rotateZ(-5deg)}.lite .duo i+i{transform:translate(4%,-50%) rotateZ(5deg)}
 .lite #fab .o::after{opacity:0}
 .lite .rv{transform:translateY(24px)!important;transition:opacity .45s,transform .5s var(--out);transition-delay:0s}.lite .rv.in{transform:none!important}
@@ -399,6 +410,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   <div class="view" id="pv"><div class="sc" id="page" tabindex="-1" style="outline:0"></div></div>
 
   <button id="fab" data-go="compare" aria-label="مقایسه گوشی"><span class="pl"></span><span class="o"><svg viewBox="0 0 24 24" fill="none" stroke="#fff"><rect x="2" y="3" width="8" height="18" rx="2" stroke-width="1.6"/><rect x="14" y="3" width="8" height="18" rx="2" stroke-width="1.6"/><path d="M4.500 17.200h2M16.500 17.200h2" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="#1e6bff" stroke-width="1.2"/><path d="M10.500 12h3M12 10.500v3" stroke-width="1.3" stroke-linecap="round"/></svg></span><b>مقایسه گوشی</b></button>
+  <button id="aib" data-go="ai" aria-label="DIGINEWSRA AI، از هوش مصنوعی درباره‌ی گوشی بپرس"><span class="pl"></span><span class="o"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="11" cy="29" r="5" fill="none" stroke="#a02cf0" stroke-width="3"/><g class="tl"><path d="M19 20C12 9 6 8 3 9c3 3 3 5 1 7 3 1 3 4 0 6 2 1 3 4 1 8 6 0 11-3 14-9z" fill="#ff3557"/><path d="M19 20C12 14 8 13 5 13M19 21C12 21 8 21 4 22M19 22c-4 3-8 6-12 7" stroke="#ffd6df" stroke-width=".8" fill="none"/></g><path d="M17 17c3-6 6-7 9-7-1 2 0 3 0 5z" fill="#ff6b87"/><path d="M16 20c5-6 14-8 21-1-6 7-16 8-21 1z" fill="#ff8fb0"/><circle cx="31.500" cy="18.500" r="2" fill="#2cc5f7"/><circle cx="32" cy="18.300" r=".9" fill="#071025"/></svg></span><b>DIGINEWSRA AI</b></button>
   <div id="load"><h2>DIGINEWSRA</h2><p>در حال آوردن خبرها…</p></div>
   <div id="toast" role="status"></div>
   <div id="cur" aria-hidden="true"><i></i><i></i><b>DIGINEWSRA</b></div>
