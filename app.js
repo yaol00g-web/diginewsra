@@ -150,7 +150,7 @@ function rest(L, CL) {
   const T = {}; L.forEach(n => { if (n.folder && n.folder !== 'خبر') T[n.folder] = (T[n.folder] || 0) + 1; });
   const tp = Object.entries(T).sort((x, y) => y[1] - x[1]).slice(0, 12); $('#topw').hidden = !tp.length;
   $('#tops').innerHTML = tp.map(t => `<button data-q="${esc(t[0])}">${esc(t[0])}<small>${fa(t[1])}</small></button>`).join('');
-  more(); reveal($('#home')); hue();
+  more(); reveal($('#home'));
 }
 function more() { const l = live().sort(newest).slice(10); $('#rows').innerHTML = l.slice(0, lim).map(row).join(''); $('#rows').hidden = !l.length; $('#lm').innerHTML = l.length > lim ? `<button class="cta"><b>${fa(l.length - lim)} خبر دیگر</b><i>${TRI}</i></button>` : ''; reveal($('#rows')); }
 $('#lm').onclick = () => { const o = lim; lim += 10; more(); $$('#rows .rv').slice(0, o).forEach(e => e.classList.add('in')); };
@@ -158,7 +158,7 @@ function slide(i, first) {
   if (!SL.length) return; at = (i + SL.length) % SL.length; const n = SL[at];
   $('#hero').style.setProperty('--c', colOf(n.cat));
   $('#hc').innerHTML = `<div class="eye"><span class="m"><span><b>${esc(catOf(n.cat).label)}</b> · ${day(n.ts)}</span></span></div><h1><span class="m" style="--d:1"><span>${esc(n.title)}</span></span></h1><p class="f" style="--d:3">${esc(n.summary)}</p><div class="f" style="--d:4"><a class="cta" href="#n-${esc(encodeURIComponent(n.id))}" target="_blank" rel="noopener"><b>خواندن خبر</b><i>${TRI}</i></a></div>`;
-  hue(); $('#hi').textContent = two(at + 1); $('#ht').textContent = '/ ' + two(SL.length);
+  $('#hi').textContent = two(at + 1); $('#ht').textContent = '/ ' + two(SL.length);
   /* هر عکس با یک نوع برش تازه وارد می‌شود */
   const s = $('#shot'), old = [...s.children]; s.insertAdjacentHTML('beforeend', pic(n, 1200, true).replace('class="pic"', `class="pic w${at % 4}"`)); setTimeout(() => old.forEach(o => o.remove()), 1250);
   const h = $('#hero'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
@@ -171,27 +171,19 @@ document.addEventListener('visibilitychange', auto);
 $('#hn').onclick = () => slide(at + 1); $('#hp').onclick = () => slide(at - 1); $('#th').onclick = e => { const b = e.target.closest('button'); if (b) slide(+b.dataset.t); };
 let sx = 0, sy = 0; $('#hero').addEventListener('touchstart', e => { sx = e.target.closest('#cd') ? null : e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
 $('#hero').addEventListener('touchend', e => { if (sx == null) return; const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) slide(at + (x > 0 ? 1 : -1)); }, { passive: true });
-/* رنگ پس‌زمینه: سهم هر رنگ از جای اسکرول (و در صحنه‌ی اول از شماره‌ی خبر) می‌آید و آرام به مقصد می‌رسد.
-   فقط opacity پنج لایه عوض می‌شود؛ وقتی رنگ به مقصد رسید حلقه می‌ایستد. */
-const HUE = [...$('#hue').children]; let mix = [1, 0, 0, 0, 0], hueRaf = 0, hueT = 0;
-/* جای بخش‌ها فقط وقتی اندازه‌ها عوض شود دوباره خوانده می‌شود */
-let tops = [], hsH = 1; const measure = () => { hsH = $('#hs').clientHeight || 1; tops = $$('#hs>section').slice(1).filter(e => e.offsetHeight).map(e => [e.offsetTop, e.dataset.t - 1]); };
-const sized = new ResizeObserver(() => { tops = []; hue(); }); $$('#hs>section').forEach(e => sized.observe(e));
-function hueGoal() {
-  if (!tops.length) measure(); const H = hsH, y = $('#hs').scrollTop + H * .5; let g = [0, 0, 0, 0, 0]; g[at % 5] = 1;
-  tops.forEach(([t, k]) => { const q = Math.min(1, Math.max(0, (y - t) / (H * .9) + .5)), f = q * q * (3 - 2 * q); g = g.map((v, i) => v * (1 - f) + (i === k ? f : 0)); });
-  return g;
+/* پس‌زمینه‌ی آسمان: بافت مربعی دور مرکز صفحه می‌چرخد. در ابتدای صفحه دقیقاً همان تصویر دیده می‌شود (آبی پایین)؛
+   هر صفحه اسکرول ۵۰ درجه است، پس آبی از چپ بالا می‌رود و می‌گردد. فقط transform عوض می‌شود و با رسیدن به مقصد حلقه می‌ایستد. */
+const AIR = $('#air i'), TURN = 50; let ang = 0, airRaf = 0, airT = 0, vw = innerWidth, vh = innerHeight;
+function airStep(t) {
+  airRaf = 0; if (!document.body.classList.contains('sky')) return;
+  const goal = calm ? 0 : (page === 'home' ? $('#hs') : $('#page')).scrollTop / vh * TURN, k = lite || calm ? 1 : 1 - Math.exp(-Math.max(0, Math.min(60, t - airT)) / 140); airT = t;
+  ang += (goal - ang) * k; const busy = Math.abs(goal - ang) > .04; if (!busy) ang = goal;
+  AIR.style.transform = `scale(${vw * 1.415 / 512},${vh * 1.415 / 512}) rotate(${ang.toFixed(2)}deg)`; if (busy) airRaf = requestAnimationFrame(airStep);
 }
-function hueStep(t) {
-  hueRaf = 0; if (page !== 'home') return;
-  if (lite) { const g = hueGoal(), m = g.indexOf(Math.max(...g)); HUE.forEach((e, i) => { e.style.visibility = ''; e.style.opacity = i === m ? 1 : 0; }); return; }
-  const g = hueGoal(), k = calm ? 1 : 1 - Math.exp(-Math.max(0, Math.min(60, t - hueT)) / 420); hueT = t;
-  mix = mix.map((v, i) => v + (g[i] - v) * k); const busy = mix.some((v, i) => Math.abs(g[i] - v) > .004); if (!busy) mix = g;
-  let sum = 0; mix.forEach((v, i) => { sum += v; const o = v < .002 ? 0 : v / sum; HUE[i].style.opacity = o; HUE[i].style.visibility = o ? '' : 'hidden'; });
-  if (busy) hueRaf = requestAnimationFrame(hueStep);
-}
-const hue = () => { if (!hueRaf) { hueT = performance.now(); hueRaf = requestAnimationFrame(hueStep); } };
-$('#hs').addEventListener('scroll', hue, { passive: true }); addEventListener('resize', hue);
+const air = () => { if (!airRaf) { airT = performance.now(); airRaf = requestAnimationFrame(airStep); } };
+/* تم روشن فقط در صفحه‌ی اصلی و خبر (مگر خواننده زمینه‌ی تیره را انتخاب کرده باشد) */
+const skyOn = () => { const on = page === 'home' || page === 'news' && RD.p !== 'dark'; document.body.classList.toggle('sky', on); $('meta[name="theme-color"]').content = on ? '#ffffff' : '#12143f'; if (on) air(); };
+[$('#hs'), $('#page')].forEach(s => s.addEventListener('scroll', air, { passive: true })); addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; air(); }); air();
 const tones = new IntersectionObserver(es => es.forEach(e => { if (e.target.id === 'hero' && e.isIntersecting !== onHero) { onHero = e.isIntersecting; auto(); } if (e.target.id === 'end') $('#fab').classList.toggle('off', e.isIntersecting && page === 'home'); }), { root: $('#hs'), rootMargin: '-45% 0px -45% 0px' }); $$('#home [data-t]').forEach(s => s.tagName === 'SECTION' && tones.observe(s));
 
 /* چرخ‌وفلک سه‌بعدی؛ در حال کشیدن دقیقاً دنبال انگشت می‌آید */
@@ -239,14 +231,14 @@ function prose(t) {
   String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^[•\-–*]\s*(.+)/); if (m) ul.push(m[1]); else { flush(); h += p.length < 60 && !/[.!؟:]$/.test(p) ? `<h3>${esc(p)}</h3>` : `<p>${esc(p)}</p>`; } }); flush(); return h;
 }
 /* ابزار مطالعه؛ انتخاب کاربر برای خبرهای بعدی می‌ماند */
-const FS = [17, 19, 21, 24, 27], PAPER = [['dark', 'تیره', '#0b0d2b'], ['soft', 'آبی ملایم', '#e6eaff'], ['light', 'روشن', '#ffffff']], RD = { s: 1, p: 'dark', ...store.get('dgn_read', {}) };
+const FS = [17, 19, 21, 24, 27], PAPER = [['soft', 'آسمان', 'linear-gradient(200deg,#fff 20%,#348bfe 85%)'], ['light', 'سفید', '#ffffff'], ['dark', 'تیره', '#0b0d2b']], RD = { s: 1, p: 'soft', ...store.get('dgn_read2', {}) };
 const tools = n => { const w = [n.title, n.summary, n.extra].join(' ').split(/\s+/).length, m = Math.round(w / 180); return `<div class="rtool"><span>${m < 1 ? 'کمتر از یک دقیقه' : fa(m) + ' دقیقه'} مطالعه</span><div role="group" aria-label="اندازه‌ی متن"><button data-fs="-1" aria-label="متن کوچک‌تر">الف−</button><button data-fs="1" aria-label="متن بزرگ‌تر">الف+</button></div><div class="pp" role="group" aria-label="رنگ صفحه">${PAPER.map(p => `<button data-pp="${p[0]}" aria-label="زمینه‌ی ${p[1]}" title="${p[1]}" style="--p:${p[2]}"><i></i></button>`).join('')}</div></div>`; };
 function reading() {
-  if (!FS[RD.s]) RD.s = 1; if (!PAPER.some(p => p[0] === RD.p)) RD.p = 'dark';
+  if (!FS[RD.s]) RD.s = 1; if (!PAPER.some(p => p[0] === RD.p)) RD.p = 'soft';
   P.dataset.p = RD.p; P.style.setProperty('--fs', FS[RD.s] + 'px');
   $$('[data-pp]', P).forEach(b => b.setAttribute('aria-pressed', b.dataset.pp === RD.p)); $$('[data-fs]', P).forEach(b => b.disabled = !FS[RD.s + +b.dataset.fs]);
 }
-P.addEventListener('click', e => { const b = e.target.closest('[data-fs],[data-pp]'); if (!b) return; if (b.dataset.pp) RD.p = b.dataset.pp; else RD.s += +b.dataset.fs; store.set('dgn_read', RD); reading(); });
+P.addEventListener('click', e => { const b = e.target.closest('[data-fs],[data-pp]'); if (!b) return; if (b.dataset.pp) RD.p = b.dataset.pp; else RD.s += +b.dataset.fs; store.set('dgn_read2', RD); skyOn(); reading(); });
 /* خبر بعدی و قبلی، در همین تب تا خواندن پیوسته بماند */
 function around(n) {
   const l = live().sort(newest), i = l.indexOf(n), a = (x, t, k) => x ? `<a class="${k}" href="#n-${esc(encodeURIComponent(x.id))}"><small>${t}</small>${esc(x.title)}</a>` : '';
@@ -309,8 +301,8 @@ const OVER = { compare: ['compare.html', 'مقایسه‌گر گوشی', '#3a1f6
 function render([p, h, x]) {
   if (over(p)) return overlay(p); overlay('');
   if (page !== 'home' && key) (memo[key] = memo[key] || {}).y = P.scrollTop;
-  const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') { if (!built) build(); hue(); } off && off(); off = null; opened = ''; P.onclick = null; delete P.dataset.p;
-  $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
+  const same = p === 'home' && page === 'home' && key; page = p; key = h; document.body.classList.toggle('home', p === 'home'); if (p === 'home') { if (!built) build(); } off && off(); off = null; opened = ''; P.onclick = null; delete P.dataset.p;
+  skyOn(); $('#sky').style.background = css(p === 'news' ? SITE.articleBg : SITE.bg);
   document.title = p === 'news' ? `${x.title} | ${SITE.siteName}` : p === 'cat' ? `${catOf(x).label} | ${SITE.siteName}` : `${SITE.siteName} | ${SITE.sectionTitle}`;
   $('#tl').innerHTML = p === 'home' ? `<button class="brand" data-go="home">${esc(SITE.siteName)}</button>` : `<button class="lnk" data-back>${TRIR}${depth || p !== 'news' ? 'بازگشت' : 'صفحه‌ی اصلی'}</button>`;
   if (p === 'home') { if (!same) P.innerHTML = ''; if (x === 'lost') toast('این خبر پیدا نشد'); }

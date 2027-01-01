@@ -10,8 +10,9 @@
 <meta property="og:description" content="تازه‌ترین خبرهای هوش مصنوعی، موبایل، خودروی برقی و دنیای دیجیتال، همراه با مقایسه‌گر گوشی.">
 <meta property="og:image" content="https://yaol00g-web.github.io/diginewsra/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2a2a9c">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233a1f6e'/%3E%3Cpath d='M16 5l10 5.5v11L16 27 6 21.500v-11z' fill='%23fff' opacity='.35'/%3E%3Cpath d='M16 5l10 5.500L16 16 6 10.500z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="images/sky.webp" as="image">
 <link rel="preload" href="fonts/estedad-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="stylesheet" href="ui.css">
@@ -66,16 +67,10 @@ body{background:radial-gradient(90% 70% at 50% 0,#4436c8,#262a94 55%,#15175c)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:4px}
 .sc{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7a80ea transparent}
 #page{background:var(--surface-base)}
-/* رنگ زنده‌ی صفحه‌ی اصلی: آبی، نیلی و بنفش؛ با اسکرول آرام در هم حل می‌شوند (app.js) */
-#hue{position:fixed;inset:0;z-index:var(--z-back);overflow:hidden;pointer-events:none;visibility:hidden}
-.home #hue{visibility:visible}
-#hue i{position:absolute;inset:0;opacity:0;background:radial-gradient(70% 80% at 90% 0,var(--g1),transparent),radial-gradient(64% 70% at 0 100%,var(--g2),transparent),linear-gradient(155deg,var(--b1),var(--b2))}
-#hue i:nth-child(1){--g1:#7236f5;--g2:#1f58e6;--b1:#472bdc;--b2:#1c1680;opacity:1}
-#hue i:nth-child(2){--g1:#4453f0;--g2:#6a2fe0;--b1:#3034d2;--b2:#17176e}
-#hue i:nth-child(3){--g1:#1f6be6;--g2:#4a35e0;--b1:#1a58d8;--b2:#14309c}
-#hue i:nth-child(4){--g1:#5a48ee;--g2:#1a4fc4;--b1:#2b2cae;--b2:#121354}
-#hue i:nth-child(5){--g1:#7d40f0;--g2:#2a56e8;--b1:#5a30d8;--b2:#26167c}
-.home #win{background:rgba(0,0,0,.05);box-shadow:var(--e3)}
+/* پس‌زمینه‌ی آسمان در صفحه‌ی اصلی و خبر: با اسکرول دور مرکز صفحه می‌چرخد و آبی از پایین به بالا می‌رود (app.js) */
+#air{position:fixed;inset:0;z-index:var(--z-back);overflow:hidden;pointer-events:none;visibility:hidden;background:#fff}
+.sky #air{visibility:visible}
+#air i{position:absolute;left:50%;top:50%;width:512px;height:512px;margin:-256px;background:url(images/sky.webp) center/100% 100%;will-change:transform}
 
 /* ---------- ۳. اجزای مشترک ---------- */
 /* دکمه‌ی اصلی: یک شکل در همه‌ی صفحه‌ها؛ در .moreb و .pan نسخه‌ی دوم (خطی) */
@@ -192,7 +187,7 @@ body{background:radial-gradient(90% 70% at 50% 0,#4436c8,#262a94 55%,#15175c)}
 .pan::before{content:"";position:absolute;inset:0;z-index:var(--z-base);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 32%,rgba(12,13,50,.4)),rgba(9,10,40,.94) 64%)}
 .pan>.ic{position:absolute;z-index:var(--z-content);top:var(--s3);left:50%;width:32px;height:32px;margin-left:-16px;fill:#fff;transition:transform .8s var(--out)}@media(hover:hover){.pan:not(.act):hover>.ic{transform:translateY(-4px) scale(1.12)}}
 .pan>.ver{position:absolute;z-index:var(--z-content);bottom:var(--s3);left:50%;writing-mode:vertical-rl;transform:translateX(-50%);font:var(--type-title);white-space:nowrap;transition:opacity var(--d2)}.pan.act>.ver{opacity:0}
-.pan .in2{position:absolute;z-index:3;inset:auto 0 0 0;width:min(640px,42vw);padding:var(--s4);opacity:0;transform:translateY(40px);visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}
+.pan .in2{position:absolute;z-index:3;inset:auto 0 0 0;width:min(640px,42vw);max-width:100%;padding:var(--s4);opacity:0;transform:translateY(40px);visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}
 .pan.act .in2{opacity:1;transform:none;visibility:visible;transition:opacity .6s .35s,transform .9s var(--out) .3s,visibility 0s}
 .pan h3{font:800 var(--t-2xl)/56px Estedad,Tahoma,sans-serif;margin-bottom:var(--s1)}.pan h3 small{font:var(--type-label);color:var(--text-muted);margin-inline-start:var(--s2)}
 .pan .in2 a{display:block;color:#fff;text-decoration:none;font:500 var(--t-sm)/32px Estedad,Tahoma,sans-serif;padding:var(--s1) 0;border-top:1px solid var(--border-soft);transition:transform var(--d2) var(--out),color var(--d2)}.pan .in2 a:hover{transform:translateX(-8px);color:var(--text-accent)}
@@ -280,8 +275,7 @@ body{background:radial-gradient(90% 70% at 50% 0,#4436c8,#262a94 55%,#15175c)}
 #rd{position:absolute;z-index:var(--z-progress);top:0;inset-inline:0;height:4px;background:linear-gradient(270deg,#a57bff,#7f95ff,#4fb0ff);transform:scaleX(0);transform-origin:right;pointer-events:none}
 /* رنگ کاغذ فقط توکن‌ها را عوض می‌کند */
 #page[data-p]{background:var(--surface-base);color:var(--text-strong)}
-#page:is([data-p="soft"],[data-p="light"]){--text-strong:#10143a;--text-body:#23284f;--text-muted:#4b5180;--text-accent:#3a28c8;--border-soft:rgba(30,40,130,.18);--border-strong:rgba(20,22,70,.6);--surface-tint:rgba(60,60,200,.1);--accent:#4a35e0;--action:#4a35e0;--action-ink:#fff;--action-mark:#fff;--action-mark-ink:#4a35e0;--focus:#4a35e0;--red:var(--accent);--mut:var(--text-muted);--line:var(--border-soft);--e2:0 1px 2px rgba(30,35,110,.08),0 16px 32px -8px rgba(30,35,110,.16)}
-#page[data-p="soft"]{--surface-base:#e6eaff;--surface-raised:#f4f6ff}#page[data-p="light"]{--surface-base:#fff;--surface-raised:#f4f5fd}
+#page[data-p="light"]{background:#fff}
 #page .lnk{color:var(--text-strong)}
 .ahero{position:relative;color:#fff;min-height:min(64vh,576px);display:flex;align-items:end;padding:var(--s16) var(--pad) var(--s6);overflow:hidden;--text-body:#e6e9fd;--text-accent:#c6cfff}
 .ahero>.pic{position:absolute;inset:0;background:linear-gradient(160deg,#4a3fd6,#171a66)}
@@ -325,6 +319,46 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 #load{position:absolute;inset:0;z-index:var(--z-load);display:grid;place-content:center;justify-items:center;text-align:center;gap:var(--s2);background:linear-gradient(170deg,#3a34b8,#1e2078 55%,#12134c)}#load h2{font:var(--type-section)}
 #cmp{position:fixed;inset:0;z-index:var(--z-modal);border:0;width:100%;height:100%;visibility:hidden;background:#3a1f6e}#cmp.on{visibility:visible}
 
+/* ---------- تم روشن آسمان: فقط توکن‌ها عوض می‌شوند ----------
+   نوشته‌ای که مستقیم روی زمینه است باید روی سفید و روی آبی #348bfe هر دو AA باشد؛ روی کارت سفید آزادتر است */
+.sky{color-scheme:light;color:var(--text-strong);background:#fff;
+ --surface-base:#fff;--surface-raised:rgba(255,255,255,.8);--surface-overlay:#fff;--surface-glass:rgba(255,255,255,.84);--surface-sunken:rgba(255,255,255,.66);--surface-tint:rgba(24,88,214,.1);
+ --text-strong:#0a1440;--text-body:#131d4e;--text-muted:#142052;--text-accent:#0a1f5c;--border-soft:rgba(16,44,130,.16);--border-strong:rgba(12,32,100,.5);
+ --accent:#1450c8;--action:#0b1a56;--action-ink:#fff;--action-mark:#2f7bf0;--action-mark-ink:#fff;--focus:#0b1a56;--k:#123a9c;
+ --e1:0 1px 2px rgba(14,50,140,.1),0 4px 16px rgba(14,50,140,.08);--e2:0 1px 2px rgba(14,50,140,.08),0 16px 32px -8px rgba(14,50,140,.2);--e3:0 2px 6px rgba(14,50,140,.1),0 32px 64px -16px rgba(14,50,140,.34)}
+.sky #foot,.sky #sb,.sky #tops button,.sky :is(.card,.rows,.cf,.fx,.pn a,.prose,.cp,.cnt){--text-muted:#44507f;--text-accent:#1450c8}
+/* جزیره‌های تیره: هر چیزی که نوشته‌اش روی عکس است */
+.sky #end,.sky #load,.sky :is(.fc,.pan,.card.t7,.card.xl,.ahero,.duo i){--text-strong:#fff;--text-body:#e8eefc;--text-muted:#cbd7f7;--text-accent:#bcd4ff;--surface-raised:#0f1f5c;--surface-glass:rgba(8,18,62,.78);--border-soft:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.55);--action:#fff;--action-ink:#0b1a56;--focus:#fff;color:#fff}
+.sky .card:not(.t7,.xl){--surface-raised:rgba(255,255,255,.86);--border-soft:rgba(16,44,130,.14);--text-strong:#0a1440;--text-body:#131d4e}
+@media(min-width:1181px){.sky .card.t5{--text-strong:#fff;--text-body:#e8eefc;--text-muted:#cbd7f7;--surface-raised:#0f1f5c;--border-soft:rgba(255,255,255,.18)}}
+.sky #win{background:rgba(255,255,255,.14);box-shadow:var(--e3)}.sky #win::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.sky .sc{scrollbar-color:#4f86dd transparent}
+.sky #top.solid{background:#fff}.sky #top .lnk:hover{color:#1450c8}.sky .all:hover{color:var(--text-strong);text-decoration:underline;text-underline-offset:8px}
+.sky .brand{color:var(--text-strong)}.sky .arr button svg{fill:var(--text-strong)}.sky .arr button:hover svg{fill:#fff}
+.sky #sb label>svg{stroke:var(--text-strong)}.sky #sb .rim::before{background:conic-gradient(#0b3aa8,#348bfe,#9cc8ff,#348bfe,#0b3aa8)}.sky #sug a,.sky .row{color:var(--text-strong)}.sky #qx:hover{color:var(--text-strong)}
+.sky .cp svg{fill:color-mix(in srgb,var(--c) 58%,#0b1a56)}.sky .cp:hover svg{fill:#fff}.sky :is(.cp,#tops button):hover small{color:#dbe6ff}
+.sky .tag b::before{background:color-mix(in srgb,var(--c) 70%,#1450c8)}.sky :is(.fc,.pan,.t7,.xl) .tag b::before{background:#8fc0ff}
+.sky .bh h2 span{background-image:linear-gradient(100deg,#0a1440 15%,#123a94 50%,#0a1440 90%)}
+.sky .mq a{color:var(--text-strong)}.sky .mq svg{fill:#123a94}.sky .mq{background:rgba(255,255,255,.4)}
+/* صحنه‌ی اول: عکس در آسمان محو می‌شود */
+.sky #hero .veil{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,0) 26%)}.sky #hero .glow{display:none}
+.sky #hero .lines{background:repeating-linear-gradient(270deg,rgba(16,60,170,.07) 0 1px,transparent 1px calc((100% + var(--gap))/12))}
+.sky #hero h1{text-shadow:none}.sky #hero .eye b{color:var(--text-strong)}.sky #hero .shot .pic .fb{color:#1450c8}
+.sky #th button::after{background:#0b1a56}
+.sky #end{background:radial-gradient(60% 90% at 14% 50%,rgba(88,166,255,.5),transparent),linear-gradient(150deg,#1450c8,#0b1a56 70%)}
+.sky .duo i{background:linear-gradient(160deg,#58a6ff,#2563eb 50%,#123a9c)}.sky .duo i+i{background:linear-gradient(200deg,#2f7bf0,#1450c8 50%,#0b1a56)}
+.sky #foot{background:rgba(255,255,255,.84)}.sky #foot .bn{background-image:linear-gradient(100deg,#0a1440,#1450c8 60%,#2f7bf0)}
+.sky :is(#fab,#aib)>.pl{background:#fff;border-color:rgba(12,32,100,.22)}.sky :is(#fab,#aib):hover>.pl{border-color:#1450c8}.sky #fab .o{background:linear-gradient(145deg,#348bfe,#123a9c)}.sky #fab .o::after{border-color:#348bfe}
+.sky #load{background:linear-gradient(200deg,#348bfe,#123a9c)}.sky #rd{background:linear-gradient(270deg,#0b1a56,#348bfe)}
+.sky #cur i:nth-child(1){background:rgba(52,139,254,.45)}.sky #toast{color:#fff}
+/* خبر: عکس یک کارت شناور، متن روی کاغذ شیشه‌ای تا آسمان از پشتش پیدا باشد */
+.sky #page[data-p="soft"]{background:none}
+.sky .ahero{margin:calc(var(--s10) + var(--s1)) var(--pad) 0;padding:var(--s16) var(--s6) var(--s5);border-radius:var(--r-lg);box-shadow:var(--e3)}
+.sky .ahero>.pic{background:linear-gradient(160deg,#2f7bf0,#0b1a56)}.sky .ahero>.pic::after{background:linear-gradient(180deg,rgba(8,18,62,.12),rgba(8,18,62,.2) 32%,rgba(8,18,62,.86) 78%,#08123e)}
+.sky .prose{padding:var(--s4) var(--s5);border-radius:var(--r-lg);background:var(--surface-raised);box-shadow:var(--e2),inset 0 0 0 1px rgba(255,255,255,.7);max-width:none}
+.sky .rtool .pp [aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--text-accent)}
+.sky .abody{padding-top:var(--s3)}.sky .sect{border-top:0}.sky .cf :is(input,textarea){background:#fff}
+
 /* ---------- ۶. اندازه‌های صفحه ---------- */
 /* نمایشگر بزرگ */
 @media(min-width:1600px) and (min-height:860px){:root{--type-display:800 var(--t-4xl)/80px Estedad,Tahoma,sans-serif;--type-section:800 var(--t-4xl)/80px Estedad,Tahoma,sans-serif;--gap:32px;--s12:120px}}
@@ -347,7 +381,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 }
 /* تبلت ایستاده و موبایل: چیدمان عمودی */
 @media(max-width:760px),(orientation:portrait) and (max-width:1100px){
- #win{inset:0;border-radius:0}
+ #win{inset:0;border-radius:0}.sky #hero .veil{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.3) 18%,rgba(255,255,255,0) 34%)}
  #top{grid-template-columns:auto minmax(0,1fr);gap:var(--s2)}#top nav{display:none}#top:has(#sb.open){grid-template-columns:1fr}#top:has(#sb.open) #tl{display:none}
  .cp{flex:none}#cd{scroll-snap-type:x proximity}
  #hero .shot{width:auto;inset:-16px -16px auto -16px;height:64%;-webkit-mask:linear-gradient(180deg,#000 56%,transparent 98%);mask:linear-gradient(180deg,#000 56%,transparent 98%)}#hero .veil{background:linear-gradient(180deg,rgba(9,10,40,.72),rgba(9,10,40,.3) 16%,transparent 34%,rgba(18,16,84,.5) 58%,rgba(9,10,40,.3))}
@@ -367,6 +401,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
  #end{display:flex;flex-direction:column;text-align:center;padding:var(--s5) var(--s2);gap:var(--s3)}.duo{width:100%;height:320px}.duo i{width:136px;padding-inline:12px}
  #foot>div:nth-child(n){grid-column:1/-1}#foot .bn{font-size:var(--t-2xl);line-height:56px}
  .abody{padding-top:var(--s3)}.ahero{min-height:56vh;padding-bottom:var(--s4)}.pn{grid-template-columns:1fr}.pn .nx{order:-1;text-align:right}
+ .sky .ahero{margin-top:calc(var(--s10) - 8px);padding:var(--s12) 20px var(--s3);min-height:48vh}.sky .prose{padding:var(--s2) 20px}
  .cf{padding:var(--s2)}.cm{grid-template-columns:var(--s5) minmax(0,1fr)}.av{width:var(--s5);height:var(--s5)}.fx dl div{font-size:var(--t-sm)}
 }
 @media(max-width:560px){.sect .card:nth-child(3):last-child{flex-direction:column}.sect .card:nth-child(3):last-child>.pic{width:auto}}
@@ -382,11 +417,10 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .lite .rv{transform:translateY(24px)!important;transition:opacity .45s,transform .5s var(--out);transition-delay:0s}.lite .rv.in{transform:none!important}
 .lite #hero .shot .pic{animation:fade .5s both}@keyframes fade{from{opacity:0}}
 .lite .fc{transition-duration:.45s}.lite .pan,.lite .shot{transition:none!important}
-.lite #hue i{transition:opacity .9s linear}
 </style>
 </head>
-<body>
-<div id="sky"></div><div id="hue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<body class="sky">
+<div id="sky"></div><div id="air" aria-hidden="true"><i></i></div>
 <div id="win">
   <header id="top"><div id="tl"></div>
     <div id="sb" role="search"><span class="rim"></span><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></svg><input id="q" type="search" placeholder="جست‌وجو در خبرها" aria-label="جست‌وجو در خبرها" autocomplete="off" enterkeyhint="search"><button id="qx" type="button" aria-label="پاک کردن" hidden>×</button></label><div id="sug"></div></div>
