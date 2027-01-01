@@ -409,22 +409,28 @@ function createEngine(opts) {
     if (strong && !['greet', 'thanks', 'bye', 'identity', 'help', 'howareyou'].some(l => is(l, .9))) return searchAnswer(q, r);
     const nm = mem.name ? ' ' + mem.name : '';
     if (top.p > .6) switch (top.label) {
-      case 'greet': return A(rnd([`سلام${nm}! چه کمکی از دستم برمی‌آید؟`, `سلام${nm}، خوش آمدید. از اخبار سایت، گوشی‌ها یا محاسبه بپرسید.`]), { chips: SUG });
-      case 'howareyou': return A('ممنون، آماده‌ی کارم. شما چه می‌خواهید بدانید؟', { chips: SUG });
-      case 'thanks': return A(rnd(['خواهش می‌کنم!', `خواهش می‌کنم${nm}. سؤال دیگری هم بود بپرسید.`]));
-      case 'bye': return A(`خدانگهدار${nm}!`);
+      case 'greet': return Object.assign(A(rnd([`سلام${nm}! چه کمکی از دستم برمی‌آید؟`, `سلام${nm}، خوش آمدید. از اخبار سایت، گوشی‌ها یا محاسبه بپرسید.`]), { chips: SUG }), { kind: 'chat' });
+      case 'howareyou': return Object.assign(A('ممنون، آماده‌ی کارم. شما چه می‌خواهید بدانید؟', { chips: SUG }), { kind: 'chat' });
+      case 'thanks': return Object.assign(A(rnd(['خواهش می‌کنم!', `خواهش می‌کنم${nm}. سؤال دیگری هم بود بپرسید.`])), { kind: 'chat' });
+      case 'bye': return Object.assign(A(`خدانگهدار${nm}!`), { kind: 'chat' });
       case 'identity': return A('من دستیار DIGINEWSRA هستم؛ یک هوش مصنوعی کوچک که از صفر برای همین سایت ساخته شده است. یک شبکه‌ی عصبی منظور شما را تشخیص می‌دهد و پاسخ از خبرها و مشخصات گوشی‌های خود سایت می‌آید. به هیچ سرویس بیرونی وصل نیستم و پیام‌هایتان از دستگاه خارج نمی‌شود.\n\nدر عوض مثل ChatGPT دانش عمومی ندارم و متن آزاد نمی‌نویسم.');
       case 'help': return A(HELP, { chips: SUG });
-      case 'joke': return A(rnd(['چرا برنامه‌نویس‌ها حالت تاریک را دوست دارند؟ چون نور، باگ‌ها را جذب می‌کند!', 'گوشی به شارژر گفت: بدون تو خاموشم!', 'رمز وای‌فای را پرسیدم، گفت «اول یه چیزی سفارش بده». با حروف کوچک و بدون فاصله وارد کردم، وصل شد!']));
+      case 'joke': return Object.assign(A(rnd(['چرا برنامه‌نویس‌ها حالت تاریک را دوست دارند؟ چون نور، باگ‌ها را جذب می‌کند!', 'گوشی به شارژر گفت: بدون تو خاموشم!', 'رمز وای‌فای را پرسیدم، گفت «اول یه چیزی سفارش بده». با حروف کوچک و بدون فاصله وارد کردم، وصل شد!'])), { kind: 'chat' });
       case 'compare': return A('نام دو یا چند گوشی را بنویسید تا کنار هم بگذارم.', { chips: [SUG[1]] });
       case 'phone': { if (!brand && !/گوشی|مدل|موبایل/.test(s)) break; const l = phones.filter(p => p.status !== 'approx' && (!brand || p.brand === brand)); return A(l.length ? `این مدل‌ها مشخصات کامل دارند:\n\n${l.map(p => '- ' + fullName(p)).join('\n')}` : 'مشخصات کاملی برای این مورد در پایگاه سایت نیست.', { chips: l.slice(0, 3).map(p => 'مشخصات ' + fullName(p)) }); }
       case 'calc': return A('عبارت را با عدد بنویسید؛ مثلاً «۱۲ × (۳ + ۴)» یا «۱۵ درصد ۲۴۰۰».');
       case 'summarize': return A('بنویسید «خلاصه کن:» و بعد متن را بچسبانید.');
     }
-    if (r.length && r[0].cover >= (is('other', .6) ? .62 : .45)) { const a = searchAnswer(q, r); if (!strong) a.text = 'پاسخ دقیقی ندارم؛ نزدیک‌ترین خبر سایت این است:\n\n' + a.text; return a; }
-    return A('پاسخ این را بلد نیستم و نمی‌خواهم چیزی از خودم بسازم. من فقط اخبار و گوشی‌های همین سایت، اصطلاح‌های فناوری، محاسبه، تبدیل واحد و تاریخ را می‌دانم.\n\nاگر جواب را می‌دانید، یادم بدهید: «یاد بگیر: سؤال = جواب»', { chips: SUG, unknown: true });
+    if (r.length && r[0].cover >= (is('other', .6) ? .62 : .45)) { const a = searchAnswer(q, r); if (!strong) { a.text = 'پاسخ دقیقی ندارم؛ نزدیک‌ترین خبر سایت این است:\n\n' + a.text; a.kind = 'weak'; } return a; }
+    return A('پاسخ این را بلد نیستم و نمی‌خواهم چیزی از خودم بسازم. من فقط اخبار و گوشی‌های همین سایت، اصطلاح‌های فناوری، محاسبه، تبدیل واحد و تاریخ را می‌دانم.\n\nاگر جواب را می‌دانید، یادم بدهید: «یاد بگیر: سؤال = جواب»', { chips: SUG, unknown: true, kind: 'unknown' });
   }
-  return { reply, setNews, setPhones, predict: net, memory: mem, reset: () => { ctx = { news: [], phones: [], i: 0 }; }, suggestions: SUG };
+  /* داده‌ی مرتبط سایت برای مدل زبانی */
+  function context(q) {
+    const out = search(q).filter(r => r.cover >= .5).slice(0, 2).map(r => `خبر سایت (${r.n.ts}): ${r.n.title}. ${r.n.summary || ''} ${(r.n.extra || '').slice(0, 400)}`);
+    findPhones(q).filter(p => p.specs && p.status !== 'approx').slice(0, 2).forEach(p => out.push(`مشخصات ${fullName(p)}: ` + Object.keys(SPEC).filter(k => p.specs[k]).map(k => SPEC[k] + ' ' + p.specs[k]).join('؛ ')));
+    return out.join('\n');
+  }
+  return { reply, context, setNews, setPhones, predict: net, memory: mem, reset: () => { ctx = { news: [], phones: [], i: 0 }; }, suggestions: SUG };
 }
 return { createEngine, features, norm, toks, DIM, g2j, j2g, calc, fa };
 });
