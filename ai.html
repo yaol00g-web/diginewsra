@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- مرورگر اجازه‌ی اتصال به هیچ نشانی بیرونی را نمی‌دهد؛ فقط فایل‌های همین سایت -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>دستیار هوش مصنوعی DIGINEWSRA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07080b;--side:#0c0e13;--card:#12141a;--line:rgba(255,255,255,.1);--text:#f4f5f7;--muted:#a0a5b0;--me:#1d3b8f;--me-text:#fff;--acc:#3f74ff;--focus:#8fb0ff;color-scheme:dark}
+html.theme-light{--bg:#f5f7fa;--side:#fff;--card:#fff;--line:rgba(0,0,0,.12);--text:#111318;--muted:#5a606b;--me:#1f56d8;--acc:#1f56d8;--focus:#1f56d8;color-scheme:light}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;overflow:hidden;line-height:1.85}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+aside{width:270px;flex:none;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:14px;gap:12px}
+.new{border:1px solid var(--line);border-radius:12px;padding:9px;font-size:.88rem}.new:hover{border-color:var(--text)}
+#convs{flex:1;overflow:auto;list-style:none}#convs li{display:flex;border-radius:10px;margin-bottom:2px}#convs li:hover,#convs li.on{background:var(--line)}
+#convs .open{flex:1;min-width:0;text-align:right;padding:8px 11px;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#convs .del{width:36px;color:var(--muted)}#convs .del:hover{color:#ff6b6b}
+.priv{font-size:.74rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:9px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:1rem;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{min-width:40px;height:40px;border-radius:10px;padding:0 10px;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}.ic:hover{background:var(--line)}
+#menu{display:none}
+#log{flex:1;overflow-y:auto;padding:22px 16px}
+.in{max-width:780px;margin:0 auto}
+.hello{padding:7vh 0 20px}.hello h2{font-size:1.45rem;margin-bottom:6px;line-height:1.5}.hello p{color:var(--muted);font-size:.92rem;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.8rem;background:var(--card);text-align:right}.chips button:hover{border-color:var(--acc)}
+.m{margin-bottom:22px}.m.me{display:flex}.m.me .b{background:var(--me);color:var(--me-text);border-radius:16px 4px 16px 16px;padding:8px 15px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+.ai .b{font-size:.93rem;overflow-wrap:anywhere}.b p,.b ul,.b ol,.b pre,.b .tw{margin-bottom:10px}.b h3{font-size:1.05rem;margin-bottom:8px;line-height:1.6}.b ul,.b ol{padding-right:22px}.b li{margin-bottom:3px}
+.b pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;overflow:auto;direction:ltr;text-align:left;font-family:Consolas,monospace}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:.82rem;line-height:1.7}th,td{padding:8px 11px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);min-width:135px}tr:last-child td{border-bottom:0}th{background:var(--card)}td:first-child,th:first-child{min-width:74px;white-space:nowrap;color:var(--muted)}
+.src{display:inline-block;font-size:.8rem;color:var(--muted);margin-bottom:4px}a.src{color:var(--focus)}
+.act{display:flex;gap:2px;margin-right:-8px}.act button{font-size:.75rem;color:var(--muted);padding:5px 9px;border-radius:8px}.act button:hover{background:var(--line);color:var(--text)}
+footer{padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+form{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 14px 7px 7px}form:focus-within{border-color:var(--acc)}
+textarea:focus-visible{outline:0}textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;max-height:170px;padding:6px 0;font-size:1rem;line-height:1.7}textarea::placeholder{color:var(--muted)}
+#send{background:var(--acc);color:#fff;border-radius:12px;height:40px;padding:0 17px;font-size:.87rem}#send:disabled{opacity:.45;cursor:default}
+.hint{font-size:.72rem;color:var(--muted);text-align:center;margin-top:7px}
+#shade{display:none}
+@media(max-width:800px){#menu{display:inline-flex}aside{position:fixed;inset:0 0 0 auto;z-index:20;width:min(290px,84vw);visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s}body.side aside{visibility:visible;transform:none}body.side #shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15}header{padding:8px;gap:0}header h1{font-size:.9rem}.ic{padding:0 8px;font-size:.76rem}.hello{padding-top:3vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside aria-label="گفت‌وگوها">
+  <button class="new" id="new" type="button">＋ گفت‌وگوی تازه</button>
+  <ul id="convs"></ul>
+  <div class="priv">همه‌چیز روی دستگاه شما پردازش می‌شود. گفت‌وگوها فقط در همین مرورگر می‌مانند.</div>
+</aside>
+<div id="shade"></div>
+<main>
+  <header>
+    <button class="ic" id="menu" type="button" aria-label="فهرست گفت‌وگوها" aria-expanded="false">☰</button>
+    <h1>دستیار DIGINEWSRA</h1>
+    <button class="ic" id="save" type="button">خروجی</button>
+    <button class="ic" id="theme" type="button">روز / شب</button>
+    <a class="ic" href="./">سایت</a>
+  </header>
+  <div id="log" aria-live="polite"><div class="in" id="list"></div></div>
+  <footer><div class="in">
+    <form id="f"><textarea id="q" rows="1" placeholder="پیام خود را بنویسید…" aria-label="پیام" enterkeyhint="send"></textarea><button id="send" type="submit" disabled>ارسال</button></form>
+    <div class="hint" id="hint">پاسخ‌ها از خبرها و داده‌های همین سایت می‌آید.</div>
+  </div></footer>
+</main>
+<script src="ai-engine.js"></script><script src="ai-data.js"></script><script src="ai.js"></script>
+</body>
+</html>
