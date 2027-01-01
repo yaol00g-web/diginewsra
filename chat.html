@@ -44,9 +44,16 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;paddin
 .hi{padding:5vh 4px 18px}.hi h1{font-size:1.38rem;line-height:1.55;margin-bottom:5px}.hi p{color:var(--muted);font-size:.9rem;max-width:52ch}
 .sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.sug button{background:var(--box);border-radius:999px;box-shadow:var(--shadow);padding:7px 15px;font-size:.82rem;text-align:right}.sug button:hover{color:var(--link)}
 footer{padding:8px 14px calc(12px + env(safe-area-inset-bottom))}footer>div{max-width:800px;margin:0 auto}
-#f{display:flex;align-items:flex-end;gap:3px;background:var(--box);border:1px solid var(--line);border-radius:22px;padding:6px}#f:focus-within{border-color:var(--blue)}
-#q{flex:1;min-width:0;border:0;background:none;resize:none;max-height:150px;padding:5px 8px;font-size:1rem;line-height:1.75}#q:focus-visible{outline:0}#q::placeholder{color:var(--muted)}
-#send{background:var(--grad);color:#fff}#send:disabled{opacity:.4;cursor:default}#mic.on{background:#d92d3f;color:#fff}
+/* نوار نوشتن: کپسول سیاه با دکمه‌ی حلقه‌کرومی */
+#f{position:relative;display:flex;align-items:flex-end;gap:1px;background:#000;color:#fff;border:1px solid #2c2c30;border-radius:33px;padding:7px 18px 7px 7px;box-shadow:0 8px 26px rgba(10,12,22,.22)}#f:focus-within{border-color:#66666e}
+#q{flex:1;min-width:0;border:0;background:none;resize:none;max-height:150px;padding:11px 0 11px 6px;font-size:1rem;line-height:1.75;color:#fff;caret-color:#fff}#q:focus-visible{outline:0}#q::placeholder{color:#8f8f96}
+#f .ic{width:36px;height:50px;border-radius:12px;color:#8f8f96;flex:none}#f .ic:hover{background:none;color:#fff}#f :focus-visible:not(#q){outline-color:#fff}#mic.on{color:#ff5b6b!important}
+#f #send{position:relative;width:50px;height:50px;margin-right:5px;border-radius:50%;background:linear-gradient(#333336,#111113 62%,#000 80%);color:#fff;isolation:isolate;transition:transform .15s}#f #send:disabled{color:#77777d;cursor:default}#f #send:not(:disabled):active{transform:scale(.94)}
+#send::before,#send::after{content:"";position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px));pointer-events:none}
+#send::before{background:conic-gradient(#fff 0 38deg,#dfe0f5 62deg,#77769c 92deg,#25243a 118deg,#08080c 138deg,#3a2210 143deg,#ffb271 147deg,#fff 152deg,#8fd4ff 157deg,#101a3c 163deg,#c9c9dc 176deg,#fff 205deg,#fff 232deg,#ffc58a 239deg,#5a2a10 244deg,#15151b 252deg,#5b5b66 282deg,#d9d9e4 306deg,#1b3f9c 314deg,#050509 319deg,#ffcf4a 325deg,#fff 333deg);animation:spin 3.2s linear infinite}
+#send::after{background:conic-gradient(transparent 0 70deg,rgba(0,0,0,.75) 120deg,transparent 168deg 250deg,rgba(255,255,255,.75) 292deg,transparent 330deg);animation:spin 5.3s linear infinite reverse}
+#send.busy::before{animation-duration:1.3s}@keyframes spin{to{transform:rotate(1turn)}}
+#ideas{position:absolute;bottom:calc(100% + 8px);left:8px;z-index:6;background:#0b0b0d;border:1px solid #2c2c30;border-radius:18px;padding:6px;min-width:200px;box-shadow:0 14px 40px rgba(0,0,0,.35)}#ideas button{display:block;width:100%;text-align:right;padding:7px 13px;border-radius:12px;font-size:.86rem;color:#ededf0}#ideas button:hover{background:#242428}
 #pre{display:flex;align-items:center;gap:9px;padding:0 6px 8px;font-size:.78rem;color:var(--muted)}#pre img{height:48px;border-radius:9px}
 .foot{font-size:.7rem;color:var(--muted);text-align:center;margin-top:6px}
 #menu{position:absolute;top:58px;left:14px;z-index:5;background:var(--box);border-radius:14px;box-shadow:0 12px 40px rgba(10,15,35,.25);padding:6px;min-width:190px}#menu button{display:block;width:100%;text-align:right;padding:7px 12px;border-radius:9px;font-size:.86rem}#menu button:hover{background:var(--line)}
@@ -56,8 +63,8 @@ dialog input,dialog select,dialog textarea{width:100%;background:var(--box);bord
 .btns{display:flex;gap:8px;margin-top:17px}.btns button{border:1px solid var(--line);border-radius:11px;padding:7px 17px;font-size:.87rem}.btns .ok{background:var(--blue);border-color:var(--blue);color:#fff}
 #st{min-height:1.6em;margin-top:9px}
 #fab{position:fixed;bottom:24px;left:24px;width:60px;height:60px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(50,60,220,.4)}
-@media(max-width:560px){#win,#win.big{width:100vw;height:100dvh;border-radius:0}#size{visibility:hidden}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:560px){#win,#win.big{width:100vw;height:100dvh;border-radius:0}#size{visibility:hidden}#f{padding-right:15px}#f .ic{width:32px}#q{padding-right:0}}
+@media(prefers-reduced-motion:reduce){*,#send::before,#send::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -72,8 +79,10 @@ dialog input,dialog select,dialog textarea{width:100%;background:var(--box);bord
   <footer><div>
     <div id="pre" hidden><img alt="عکس پیوست"><span>عکس پیوست شد</span><button class="ic" type="button" id="preX" aria-label="حذف عکس">✕</button></div>
     <form id="f">
-      <button class="ic" type="button" id="att" aria-label="پیوست عکس"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.4 3.4 0 015 5l-8.500 8.500a1.700 1.700 0 01-2.500-2.500L14.500 7.500"/></svg></button><input type="file" id="file" accept="image/*" hidden>
-      <textarea id="q" rows="1" placeholder="هر سؤالی دارید بپرسید…" aria-label="پیام" enterkeyhint="send"></textarea>
+      <textarea id="q" rows="1" placeholder="سؤالتان را بپرسید…" aria-label="پیام" enterkeyhint="send"></textarea>
+      <button class="ic" type="button" id="att" aria-label="پیوست عکس"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.500 11l-8.700 8.700a5.400 5.400 0 01-7.600-7.600l9-9a3.600 3.600 0 015.100 5.100l-9 9a1.800 1.800 0 01-2.500-2.500l8-8"/></svg></button><input type="file" id="file" accept="image/*" hidden>
+      <button class="ic" type="button" id="spark" aria-label="فرمان‌های آماده" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M15 8c.7 4.300 2.200 5.800 6.500 6.500-4.300.7-5.800 2.200-6.500 6.500-.7-4.300-2.200-5.800-6.500-6.500C12.800 13.800 14.300 12.300 15 8zM6.500 2.500c.45 2.800 1.400 3.750 4.200 4.200-2.800.45-3.750 1.400-4.200 4.200-.45-2.800-1.400-3.750-4.200-4.200 2.800-.45 3.750-1.400 4.200-4.200z"/></svg></button>
+      <div id="ideas" hidden></div>
       <button class="ic" type="button" id="mic" aria-label="گفتن با صدا" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
       <button class="ic" type="submit" id="send" aria-label="ارسال" disabled></button>
     </form>
@@ -249,7 +258,7 @@ async function free(h, extra, sig, out, say) {
 }
 
 /* ---------- ارسال ---------- */
-function setBusy(b) { $('send').replaceChildren(icon(b ? STOP : SEND)); $('send').setAttribute('aria-label', b ? 'توقف' : 'ارسال'); fit(); }
+function setBusy(b) { $('send').replaceChildren(icon(b ? STOP : SEND)); $('send').classList.toggle('busy', b); $('send').setAttribute('aria-label', b ? 'توقف' : 'ارسال'); fit(); }
 async function run() {
   document.querySelectorAll('[data-again]').forEach(x => x.remove());
   const h = msgs.slice(-20), q = h[h.length - 1].x, m = { r: 'a', x: '', s: [] }, r = draw(m), c = ctrl = new AbortController(), mine = msgs; $('in').append(r);
@@ -283,6 +292,9 @@ function setImg(d) { img = d; $('pre').hidden = !d; if (d) $('pre').querySelecto
 async function loadImg(f) { try { const b = await createImageBitmap(f), k = Math.min(1, 1400 / Math.max(b.width, b.height)), c = el('canvas'); c.width = b.width * k; c.height = b.height * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); setImg(c.toDataURL('image/jpeg', .85).split(',')[1]); } catch (e) { $('foot').textContent = 'این فایل به‌عنوان عکس باز نشد.'; } }
 $('att').onclick = () => cfg.key ? $('file').click() : settings('برای فرستادن عکس، کلید Gemini لازم است.'); $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadImg(f); }; $('preX').onclick = () => setImg(null);
 q.onpaste = e => { const f = [...e.clipboardData.files].find(f => /^image\//.test(f.type)); if (f && cfg.key) { e.preventDefault(); loadImg(f); } };
+const ideas = v => { $('ideas').hidden = !v; $('spark').setAttribute('aria-expanded', v); };
+[['خلاصه کن', 'این متن را خلاصه کن:\n'], ['روان بازنویسی کن', 'این متن را روان و بدون غلط بازنویسی کن:\n'], ['به انگلیسی ترجمه کن', 'این متن را به انگلیسی ترجمه کن:\n'], ['ساده توضیح بده', 'این را خیلی ساده توضیح بده: ']].forEach(([n, t]) => { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { q.value = t + q.value; fit(); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }; $('ideas').append(b); });
+$('spark').onclick = e => { e.stopPropagation(); menu(false); ideas($('ideas').hidden); };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SR) { let s = null; $('mic').hidden = false; $('mic').onclick = () => { if (s) return s.stop(); s = new SR(); s.lang = 'fa-IR'; s.interimResults = true; const pre = q.value ? q.value + ' ' : ''; s.onresult = e => { q.value = pre + [...e.results].map(r => r[0].transcript).join(''); fit(); }; s.onerror = e => { if (e.error !== 'aborted') $('foot').textContent = e.error === 'not-allowed' ? 'اجازه‌ی میکروفون داده نشد.' : 'صدا دریافت نشد؛ دوباره امتحان کنید.'; }; s.onend = () => { s = null; $('mic').classList.remove('on'); }; $('mic').classList.add('on'); s.start(); }; }
 
@@ -296,7 +308,7 @@ $('df').onsubmit = async e => {
 };
 $('rm').onclick = () => { cfg.key = cfg.model = cfg.auto = ''; put('chat_cfg', cfg); $('key').value = ''; $('st').textContent = 'کلید از این مرورگر حذف شد.'; msgs.length ? status() : all(); }; $('cancel').onclick = () => $('dlg').close();
 const menu = v => { $('menu').hidden = !v; $('more').setAttribute('aria-expanded', v); };
-$('more').onclick = e => { e.stopPropagation(); menu($('menu').hidden); }; document.addEventListener('click', () => menu(false)); document.addEventListener('keydown', e => e.key === 'Escape' && menu(false));
+$('more').onclick = e => { e.stopPropagation(); ideas(false); menu($('menu').hidden); }; document.addEventListener('click', () => { menu(false); ideas(false); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); ideas(false); } });
 $('mNew').onclick = () => { if (ctrl) ctrl.abort(); msgs = []; save(); setImg(null); all(); q.focus(); }; $('mSet').onclick = () => settings();
 const dark = v => document.documentElement.classList.toggle('dark', v); dark(get('chat_dark', matchMedia('(prefers-color-scheme: dark)').matches)); $('mTheme').onclick = () => put('chat_dark', dark());
 $('mSave').onclick = () => { if (!msgs.length) return; const u = URL.createObjectURL(new Blob(['\ufeff' + msgs.map(m => (m.r === 'u' ? 'شما: ' : 'دستیار: ') + m.x).join('\n\n')], { type: 'text/plain' })), a = el('a'); a.href = u; a.download = 'chat.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
